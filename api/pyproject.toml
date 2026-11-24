@@ -66,5 +66,6 @@ disallow_untyped_defs = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 markers = ["integration: needs a running SQL Server (MSSQL_SA_PASSWORD set)"]

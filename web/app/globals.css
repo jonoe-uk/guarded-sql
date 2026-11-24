@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0f1115;
+  --color-panel: #161a21;
+  --color-line: #262c36;
+  --color-muted: #8a93a3;
+  --color-accent: #7c9cff;
+  --color-accent-strong: #5b7cfa;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: #e6e9ef;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.caret::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: blink 1s steps(2, start) infinite;
+  color: var(--color-accent);
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}

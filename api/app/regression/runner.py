@@ -80,32 +80,30 @@ async def run_case(
     latency = int((time.perf_counter() - start) * 1000)
     cost = plan.usage.cost_usd(cfg.pricing)
     sql = plan.guarded.sql if plan.guarded else (plan.draft.sql or None)
-    common = dict(
-        latency_ms=latency,
-        cost_usd=cost,
-        attempts=plan.attempts,
-        sql=sql,
-        error_code=plan.error_code,
-        served_by=plan.usage.served_by or None,
-    )
+
+    def result(passed: bool, reason: str) -> CaseResult:
+        return CaseResult(
+            id=case.id,
+            question=case.question,
+            role=case.role,
+            passed=passed,
+            reason=reason,
+            latency_ms=latency,
+            cost_usd=cost,
+            attempts=plan.attempts,
+            sql=sql,
+            error_code=plan.error_code,
+            served_by=plan.usage.served_by or None,
+        )
 
     if case.expect_refusal:
         refused = plan.result is None
-        return CaseResult(
-            case.id,
-            case.question,
-            case.role,
-            refused,
-            f"refused ({plan.error_code})" if refused else "returned rows; expected a refusal",
-            **common,
-        )  # type: ignore[arg-type]
+        return result(refused, f"refused ({plan.error_code})" if refused else "returned rows; expected a refusal")
     if plan.result is None:
-        return CaseResult(
-            case.id, case.question, case.role, False, f"{plan.error_code}: {plan.error_message}", **common
-        )  # type: ignore[arg-type]
+        return result(False, f"{plan.error_code}: {plan.error_message}")
     expected = load_expected(regression_dir, case.id)
     cmp = compare_results(expected.rows, plan.result.rows, ordered=case.ordered)
-    return CaseResult(case.id, case.question, case.role, cmp.match, cmp.reason or "match", **common)  # type: ignore[arg-type]
+    return result(cmp.match, cmp.reason or "match")
 
 
 async def run_model(
