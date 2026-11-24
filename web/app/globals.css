@@ -1,35 +1,151 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink: #0f1115;
-  --color-panel: #161a21;
-  --color-line: #262c36;
-  --color-muted: #8a93a3;
-  --color-accent: #7c9cff;
-  --color-accent-strong: #5b7cfa;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+/* jonoe̸ brand tokens (from the jonoe̸ design system). Light is the default; dark follows the OS
+   unless the user picks a theme, which sets data-theme on <html>. */
+:root {
+  --surface: #f4f5f8;
+  --surface-raised: #ffffff;
+  --ink: #0b0b12;
+  --ink-muted: #4a4d57;
+  --hairline: #e2e4ea;
+  --control: #858995; /* control borders: 3:1 on surface (hairline is decorative only) */
+  --scrim: rgb(11 11 18 / 0.4);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --surface: #07070d;
+  --surface-raised: #16161f;
+  --ink: #f4f5f8;
+  --ink-muted: #a6a9b4;
+  --hairline: #262631;
+  --control: #666975;
+  --scrim: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #07070d;
+    --surface-raised: #16161f;
+    --ink: #f4f5f8;
+    --ink-muted: #a6a9b4;
+    --hairline: #262631;
+    --control: #666975;
+    --scrim: rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-hairline: var(--hairline);
+  --color-control: var(--control);
+  --color-slash-orange: #ef9859;
+  --color-slash-pink: #e9679b;
+  --color-slash-purple: #983fb8;
+  --color-slash-blue: #4a6cf7;
+
+  --font-display: "Outfit Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 }
 
 html,
 body {
-  background: var(--color-ink);
-  color: #e6e9ef;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+body {
+  font-feature-settings: "cv11", "ss01";
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  background: color-mix(in srgb, #4a6cf7 28%, transparent);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+/* The slash gradient: graphics only (never text), used sparingly. */
+.slash-gradient {
+  background: linear-gradient(90deg, #ef9859 0%, #e9679b 33.3%, #983fb8 66.7%, #4a6cf7 100%);
+}
+
+/* Thin indeterminate progress bar shown while an answer is being produced. */
+.slash-progress {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hairline);
+}
+.slash-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef9859, #e9679b, #983fb8, #4a6cf7);
+  animation: slash-sweep 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+@keyframes slash-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
 }
 
 .caret::after {
-  content: "▍";
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
   margin-left: 2px;
+  vertical-align: text-bottom;
+  border-radius: 2px;
+  background: var(--ink);
   animation: blink 1s steps(2, start) infinite;
-  color: var(--color-accent);
 }
-
 @keyframes blink {
   to {
     visibility: hidden;
   }
+}
+
+.fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slash-progress::after,
+  .caret::after,
+  .fade-up {
+    animation: none;
+  }
+}
+
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
 }

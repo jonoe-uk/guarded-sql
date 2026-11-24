@@ -30,7 +30,15 @@ export type Message = {
   rows?: Cell[][];
   truncated?: boolean;
   cached?: boolean;
+  elapsedMs?: number;
   error?: { code: string; message: string };
-  meta?: { model?: string; modelId?: string; latencyMs?: number; costUsd?: number; requestId?: string; servedBy?: string };
+  meta?: {
+    model?: string;
+    modelId?: string;
+    latencyMs?: number;
+    costUsd?: number;
+    requestId?: string;
+    servedBy?: string;
+  };
   streaming: boolean;
 };
