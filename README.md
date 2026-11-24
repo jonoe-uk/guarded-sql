@@ -13,12 +13,13 @@ No client code, data, schemas or names are used.
 ![Analyst asking a question: generated SQL, results table and streamed summary, then a blocked request for invoice amounts](docs/img/chat-light.png)
 
 <details>
-<summary>More screens: dark theme, sign-in, admin, mobile</summary>
+<summary>More screens: sign-in, start screen, dark theme, admin, mobile</summary>
 
 | | |
 |---|---|
-| ![Chat, dark theme](docs/img/chat-dark.png) | ![Sign-in](docs/img/login-light.png) |
-| ![Admin audit log, dark theme](docs/img/admin-dark.png) | ![Mobile](docs/img/mobile-chat.png) |
+| ![Sign-in](docs/img/login-light.png) | ![Start screen](docs/img/start-light.png) |
+| ![Chat, dark theme](docs/img/chat-dark.png) | ![Mobile](docs/img/mobile-chat.png) |
+| ![Admin audit log, dark theme](docs/img/admin-dark.png) | |
 
 </details>
 
