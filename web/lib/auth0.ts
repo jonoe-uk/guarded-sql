@@ -9,7 +9,7 @@ export function auth0(): Auth0Client {
     client = new Auth0Client({
       authorizationParameters: {
         audience: process.env.AUTH0_AUDIENCE,
-        scope: "openid profile email",
+        scope: "openid profile email offline_access", // refresh tokens keep short-lived access tokens renewable
       },
       session: {
         rolling: true,

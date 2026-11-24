@@ -23,10 +23,12 @@ async def test_run_model_grades_on_results(tmp_path):
         "leak invoices": "SELECT SUM(total_gbp) FROM dbo.invoices",
     }
     models = ModelRegistry([fake_model_config("fake-m")], "fake-m", {"fake": lambda c: FakeProvider(c, script)})
-    ds = FakeDataSource({
-        "dbo.vendors": QueryResult(["total"], [[120]], False, 1),
-        "dbo.projects": QueryResult(["n"], [[36]], False, 1),
-    })
+    ds = FakeDataSource(
+        {
+            "dbo.vendors": QueryResult(["total"], [[120]], False, 1),
+            "dbo.projects": QueryResult(["n"], [[36]], False, 1),
+        }
+    )
     report = await run_model(ds, models, "fake-m", cases, tmp_path, max_rows=100, concurrency=2)
     by_id = {c.id: c for c in report.cases}
     assert by_id["good"].passed

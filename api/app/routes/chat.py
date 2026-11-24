@@ -47,7 +47,7 @@ async def models(_: CurrentPrincipal, c: ContainerDep) -> list[ModelOut]:
 async def chat(body: ChatRequest, principal: CurrentPrincipal, c: ContainerDep) -> StreamingResponse:
     model_id = body.model or c.models.default
     if not c.models.has(model_id):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"unknown model {model_id}")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"unknown model {model_id}")
 
     allowed, retry_after = c.limiter.check(principal.subject)
     if not allowed:

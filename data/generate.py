@@ -59,10 +59,8 @@ class Dataset:
         return {k: len(v) for k, v in self.tables.items()}
 
 
-def generate(
-    seed: int = SEED, n_vendors: int = 120, n_projects: int = 40, n_pos: int = 1500
-) -> Dataset:
-    rng = random.Random(seed)
+def generate(seed: int = SEED, n_vendors: int = 120, n_projects: int = 40, n_pos: int = 1500) -> Dataset:
+    rng = random.Random(seed)  # noqa: S311 - deterministic synthetic data, not crypto
     fake = Faker("en_GB")
     fake.seed_instance(seed)
 
@@ -93,11 +91,7 @@ def generate(
     for pid in range(1, n_projects + 1):
         start = ANCHOR - timedelta(days=rng.randint(60, 900))
         status = rng.choices(PROJECT_STATUS, weights=[2, 6, 1, 4, 1])[0]
-        end = (
-            start + timedelta(days=rng.randint(90, 720))
-            if status in ("Completed", "Cancelled")
-            else None
-        )
+        end = start + timedelta(days=rng.randint(90, 720)) if status in ("Completed", "Cancelled") else None
         projects.append(
             {
                 "project_id": pid,

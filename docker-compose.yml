@@ -1,0 +1,77 @@
+# Local stack: SQL Server (stands in for Fabric) + seed job + FastAPI + Next.js.
+#   cp .env.example .env   # then set ANTHROPIC_API_KEY
+#   docker compose up --build
+# Open http://localhost:3000 and pick a role.
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+      MSSQL_PID: Developer
+    ports: ["127.0.0.1:1433:1433"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  seed:
+    build: { context: ., dockerfile: api/Dockerfile }
+    command: ["python", "/srv/data/load_local.py"]
+    environment: &db_env
+      MSSQL_HOST: mssql
+      MSSQL_DATABASE: jonoe_query
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      LOCAL_VIEWER_PASSWORD: ${LOCAL_VIEWER_PASSWORD:?set in .env}
+      LOCAL_ANALYST_PASSWORD: ${LOCAL_ANALYST_PASSWORD:?set in .env}
+      LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD:?set in .env}
+    depends_on:
+      mssql: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    environment:
+      MSSQL_HOST: mssql
+      MSSQL_DATABASE: jonoe_query
+      LOCAL_VIEWER_PASSWORD: ${LOCAL_VIEWER_PASSWORD}
+      LOCAL_ANALYST_PASSWORD: ${LOCAL_ANALYST_PASSWORD}
+      LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD}
+      APP_ENV: development
+      DATA_SOURCE: local
+      AUTH_MODE: ${AUTH_MODE:-dev}
+      DEV_JWT_SECRET: ${DEV_JWT_SECRET:?set in .env}
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CORS_ORIGINS: '["http://localhost:3000"]'
+      LOG_LEVEL: INFO
+    volumes:
+      - audit:/srv/api/var
+      - ./regression/reports:/srv/regression/reports
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      seed: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ./web }
+    environment:
+      API_URL: http://api:8000
+      AUTH_MODE: ${AUTH_MODE:-dev}
+      APP_ENV: development
+      DEV_JWT_SECRET: ${DEV_JWT_SECRET}
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-}
+      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:-}
+      AUTH0_SECRET: ${AUTH0_SECRET:-}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-}
+      APP_BASE_URL: http://localhost:3000
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  audit:

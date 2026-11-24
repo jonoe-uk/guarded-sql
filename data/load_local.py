@@ -45,9 +45,7 @@ def connect(database: str, attempts: int = 30) -> pyodbc.Connection:
     raise RuntimeError(f"could not connect to SQL Server: {last}")
 
 
-def run_script(
-    cur: pyodbc.Cursor, path: Path, variables: dict[str, str] | None = None
-) -> None:
+def run_script(cur: pyodbc.Cursor, path: Path, variables: dict[str, str] | None = None) -> None:
     text = path.read_text(encoding="utf-8")
     for key, value in (variables or {}).items():
         if "'" in value:
