@@ -1,0 +1,63 @@
+# Every value comes from the same environment variables the Python API reads,
+# so one .env / Container Apps config drives either backend.
+spring:
+  application.name: jonoe-query-api-java
+  threads.virtual.enabled: true
+  mvc.async.request-timeout: 180s
+  main.banner-mode: off
+  autoconfigure.exclude:
+    - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+server:
+  port: ${PORT:8080}
+  server-header: ""
+  error.whitelabel.enabled: false
+  forward-headers-strategy: framework
+logging:
+  structured.format.console: logstash
+  level:
+    root: ${LOG_LEVEL:INFO}
+    com.azure: WARN
+
+jq:
+  app-env: ${APP_ENV:development}
+  auth-mode: ${AUTH_MODE:dev}
+  auth0-domain: ${AUTH0_DOMAIN:}
+  auth0-audience: ${AUTH0_AUDIENCE:}
+  roles-claim: ${ROLES_CLAIM:https://query.jonoe.dev/roles}
+  dev-jwt-secret: ${DEV_JWT_SECRET:}
+  dev-jwt-issuer: ${DEV_JWT_ISSUER:jonoe-query-dev}
+  max-token-age-seconds: ${MAX_TOKEN_AGE_SECONDS:900}
+  data-source: ${DATA_SOURCE:local}
+  mssql-host: ${MSSQL_HOST:localhost}
+  mssql-port: ${MSSQL_PORT:1433}
+  mssql-database: ${MSSQL_DATABASE:jonoe_query}
+  local-viewer-password: ${LOCAL_VIEWER_PASSWORD:}
+  local-analyst-password: ${LOCAL_ANALYST_PASSWORD:}
+  local-admin-password: ${LOCAL_ADMIN_PASSWORD:}
+  fabric-sql-endpoint: ${FABRIC_SQL_ENDPOINT:}
+  fabric-database: ${FABRIC_DATABASE:}
+  fabric-tenant-id: ${FABRIC_TENANT_ID:}
+  fabric-viewer-client-id: ${FABRIC_VIEWER_CLIENT_ID:}
+  fabric-analyst-client-id: ${FABRIC_ANALYST_CLIENT_ID:}
+  fabric-admin-client-id: ${FABRIC_ADMIN_CLIENT_ID:}
+  fabric-viewer-client-secret: ${FABRIC_VIEWER_CLIENT_SECRET:}
+  fabric-analyst-client-secret: ${FABRIC_ANALYST_CLIENT_SECRET:}
+  fabric-admin-client-secret: ${FABRIC_ADMIN_CLIENT_SECRET:}
+  query-timeout-seconds: ${QUERY_TIMEOUT_SECONDS:15}
+  max-rows: ${MAX_ROWS:200}
+  models-config: ${MODELS_CONFIG:classpath:models.yaml}
+  default-model: ${DEFAULT_MODEL:claude-sonnet-5-5}
+  summary-max-rows: ${SUMMARY_MAX_ROWS:50}
+  conversation-ttl-seconds: ${CONVERSATION_TTL_SECONDS:86400}
+  result-cache-ttl-seconds: ${RESULT_CACHE_TTL_SECONDS:300}
+  rate-limit-per-minute: ${RATE_LIMIT_PER_MINUTE:20}
+  rate-limit-burst: ${RATE_LIMIT_BURST:5}
+  cors-origins: ${CORS_ORIGINS_CSV:http://localhost:3000}
+  audit-db-path: ${AUDIT_DB_PATH:var/audit-java.db}
+  regression-dir: ${REGRESSION_DIR:../regression}
+---
+spring:
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    deserialization.fail-on-unknown-properties: true
+    default-property-inclusion: always

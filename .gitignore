@@ -18,3 +18,6 @@ regression/reports/*.md
 !regression/reports/latest.md
 coverage/
 *.tsbuildinfo
+api-java/build/
+api-java/.gradle/
+api-java/var/
