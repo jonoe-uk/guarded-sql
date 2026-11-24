@@ -395,9 +395,9 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
               <section className="fade-up pt-[12vh]">
                 <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Vendor intelligence · synthetic data</p>
                 <h1 className="mt-4 font-display text-[clamp(2.25rem,5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em]">
-                  Ask your vendor data
+                  What would you like
                   <br />
-                  anything.
+                  to know?
                 </h1>
                 <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-muted">
                   Each question becomes read-only T-SQL, checked against your role before it runs on Microsoft Fabric.
