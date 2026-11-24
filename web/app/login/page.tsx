@@ -33,7 +33,7 @@ export default async function Login() {
         <div className="max-w-xl">
           <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Public demo · synthetic data</p>
           <h1 className="mt-5 font-display text-[clamp(2.5rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.02em]">
-            Every answer shows its working.
+            Your data, in plain English.
           </h1>
           <div className="slash-gradient mt-8 h-[3px] w-24 rounded-full" aria-hidden="true" />
           <ul className="mt-10 space-y-6">
