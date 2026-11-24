@@ -1,0 +1,24 @@
+{
+ "columns": [
+  "region",
+  "vendors"
+ ],
+ "rows": [
+  [
+   "Americas",
+   26
+  ],
+  [
+   "APAC",
+   19
+  ],
+  [
+   "EMEA",
+   31
+  ],
+  [
+   "UK",
+   44
+  ]
+ ]
+}

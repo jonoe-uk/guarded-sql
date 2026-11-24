@@ -1,0 +1,24 @@
+{
+ "columns": [
+  "status",
+  "n"
+ ],
+ "rows": [
+  [
+   "Fulfilled",
+   882
+  ],
+  [
+   "Approved",
+   376
+  ],
+  [
+   "Draft",
+   118
+  ],
+  [
+   "Cancelled",
+   124
+  ]
+ ]
+}

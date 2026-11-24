@@ -1,0 +1,32 @@
+{
+ "columns": [
+  "department",
+  "total_budget"
+ ],
+ "rows": [
+  [
+   "Estates",
+   12149000.0
+  ],
+  [
+   "Finance",
+   12836000.0
+  ],
+  [
+   "HR",
+   27178000.0
+  ],
+  [
+   "Marketing",
+   20979000.0
+  ],
+  [
+   "Operations",
+   20250000.0
+  ],
+  [
+   "Technology",
+   8148000.0
+  ]
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "columns": [
+  "category",
+  "vendors"
+ ],
+ "rows": [
+  [
+   "Software",
+   17
+  ],
+  [
+   "Marketing",
+   16
+  ],
+  [
+   "Hardware",
+   15
+  ]
+ ]
+}

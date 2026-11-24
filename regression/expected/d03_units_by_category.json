@@ -1,0 +1,48 @@
+{
+ "columns": [
+  "category",
+  "units"
+ ],
+ "rows": [
+  [
+   "Catering",
+   20412
+  ],
+  [
+   "Logistics",
+   16131
+  ],
+  [
+   "Software",
+   45696
+  ],
+  [
+   "Hardware",
+   36066
+  ],
+  [
+   "Construction",
+   31607
+  ],
+  [
+   "Legal",
+   21840
+  ],
+  [
+   "Consulting",
+   24705
+  ],
+  [
+   "Marketing",
+   36777
+  ],
+  [
+   "Facilities",
+   33852
+  ],
+  [
+   "IT Services",
+   34036
+  ]
+ ]
+}

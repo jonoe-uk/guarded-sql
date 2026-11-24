@@ -1,0 +1,28 @@
+{
+ "columns": [
+  "status",
+  "projects"
+ ],
+ "rows": [
+  [
+   "Active",
+   16
+  ],
+  [
+   "Cancelled",
+   2
+  ],
+  [
+   "Completed",
+   14
+  ],
+  [
+   "On Hold",
+   5
+  ],
+  [
+   "Planned",
+   3
+  ]
+ ]
+}
