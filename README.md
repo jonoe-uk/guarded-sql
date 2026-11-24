@@ -10,7 +10,17 @@ regression suite that gates CI, and OWASP-aligned security controls.
 All data is synthetic and generated in this repo from a fixed seed (`data/generate.py`).
 No client code, data, schemas or names are used.
 
-![Analyst asking a question: generated SQL, results table and streamed summary, then a blocked request for invoice amounts](docs/img/chat-analyst.png)
+![Analyst asking a question: generated SQL, results table and streamed summary, then a blocked request for invoice amounts](docs/img/chat-light.png)
+
+<details>
+<summary>More screens: dark theme, sign-in, admin, mobile</summary>
+
+| | |
+|---|---|
+| ![Chat, dark theme](docs/img/chat-dark.png) | ![Sign-in](docs/img/login-light.png) |
+| ![Admin audit log, dark theme](docs/img/admin-dark.png) | ![Mobile](docs/img/mobile-chat.png) |
+
+</details>
 
 ---
 
@@ -64,7 +74,11 @@ flowchart LR
     ENG --> AUD
 ```
 
-- **Frontend**: Next.js 16 App Router, TypeScript, Tailwind v4. The browser only talks to
+- **Frontend**: Next.js 16 App Router, TypeScript, Tailwind v4, styled with the jonoe̸ brand system:
+  the official wordmark and e̸ app icon (`web/public/brand/`), brand colour tokens in light and dark
+  themes (`web/app/globals.css`), Outfit, Inter and JetBrains Mono self-hosted (no third-party font
+  requests, so the strict CSP holds), monoline icons, and the slash gradient used only on the logo
+  and as a thin progress bar. The browser only talks to
   same-origin BFF route handlers, which attach the user's access token server-side and stream SSE
   straight through.
 - **API**: FastAPI on Python 3.12, async. It streams Server-Sent Events: `meta` → `sql` → `rows` →
