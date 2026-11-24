@@ -12,6 +12,7 @@ from app.observability import accept_request_id, request_id_var, user_var
 log = logging.getLogger("jq.http")
 
 SECURITY_HEADERS: list[tuple[bytes, bytes]] = [
+    (b"x-backend", b"python"),
     (b"x-content-type-options", b"nosniff"),
     (b"x-frame-options", b"DENY"),
     (b"referrer-policy", b"no-referrer"),

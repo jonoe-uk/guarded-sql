@@ -135,6 +135,7 @@ class ChatService:
                 "conversation_id": conversation.id,
                 "model": model_id,
                 "model_label": cfg.label,
+                "backend": "python",
                 "role": principal.role,
             },
         )

@@ -47,6 +47,23 @@ az containerapp create -g $RG -n $APP --environment $ENV \
 Mount the `audit` storage at `/srv/api/var` (the Portal's *Volumes* blade, or `az containerapp update --yaml`).
 Use Key Vault references for `anthropic-key` in production instead of passing the value inline.
 
+### Java API (second backend)
+
+Same environment, same identities, same secret. Only the image and port differ:
+
+```bash
+az acr build -r $ACR -t jq-api-java:$(git rev-parse --short HEAD) -f api-java/Dockerfile .
+az containerapp create -g $RG -n jq-api-java --environment $ENV \
+  --image $ACR.azurecr.io/jq-api-java:<tag> --registry-server $ACR.azurecr.io \
+  --user-assigned $VIEWER $ANALYST $ADMIN \
+  --ingress external --target-port 8080 --min-replicas 1 --max-replicas 1 \
+  --secrets anthropic-key=<from Key Vault> \
+  --env-vars <the same variables as above> CORS_ORIGINS_CSV=https://<vercel-domain> \
+     AUDIT_DB_PATH=/srv/api-java/var/audit-java.db
+```
+
+Mount a second Azure Files share at `/srv/api-java/var` for the Java audit log.
+
 **Single replica is deliberate.** Conversations, the result cache and the rate limiter are in-process
 TTL stores, which is correct for one replica and keeps the demo dependency-free. To scale out, back
 `ConversationStore`, `TTLCache` and `RateLimiter` with Redis (Azure Cache for Redis); the
@@ -57,7 +74,8 @@ In production the API turns off `/docs` and `/openapi.json` and adds HSTS.
 ## Web on Vercel
 
 - Root directory: `web`
-- Environment variables: `API_URL=https://<containerapp-fqdn>`, `APP_ENV=production`,
+- Environment variables: `API_URL_PYTHON=https://<python-app-fqdn>`, `API_URL_JAVA=https://<java-app-fqdn>`,
+  `DEFAULT_BACKEND=python` (a backend with no URL shows as unavailable in the switch), `APP_ENV=production`,
   `AUTH_MODE=auth0`, `AUTH0_*` (see auth0.md), `APP_BASE_URL=https://<domain>`
 - The API's `CORS_ORIGINS` only matters for direct browser calls. The BFF calls the API server to
   server, so the browser never talks to the API origin.

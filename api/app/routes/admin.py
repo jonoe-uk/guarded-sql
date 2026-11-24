@@ -24,7 +24,10 @@ async def audit(
 
 @router.get("/regression")
 async def regression(_: AdminPrincipal, c: ContainerDep) -> dict[str, Any]:
-    path = c.settings.regression_reports_dir / "latest.json"
+    reports = c.settings.regression_reports_dir
+    path = reports / "latest-python.json"
+    if not path.exists():
+        path = reports / "latest.json"
     if not path.exists():
         raise HTTPException(404, detail="no regression report yet; run `jq-regress`")
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))

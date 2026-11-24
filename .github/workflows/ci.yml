@@ -69,10 +69,52 @@ jobs:
       - name: Golden fixtures still match reference SQL
         run: jq-regress check-expected
 
-  regression:
-    name: Regression gate (LLM)
+  api-java:
+    name: Java API · tests (incl. shared guard contract)
     runs-on: ubuntu-24.04
-    needs: api
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci_Only_Sa_Pa55!
+        ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci_Only_Sa_Pa55!' -Q 'SELECT 1' -b"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ODBC Driver 18 (for the seed script)
+        run: |
+          if ! odbcinst -q -d | grep -q "ODBC Driver 18"; then
+            curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+            echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/ubuntu/24.04/prod noble main" | sudo tee /etc/apt/sources.list.d/mssql-release.list
+            sudo apt-get update && sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev
+          fi
+      - name: Seed SQL Server
+        run: pip install pyodbc faker pyarrow && python data/load_local.py
+      - name: Build and test
+        working-directory: api-java
+        run: ./gradlew --no-daemon test bootJar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: java-test-results
+          path: api-java/build/test-results/
+          if-no-files-found: ignore
+
+  regression:
+    name: Regression gate (LLM, both backends)
+    runs-on: ubuntu-24.04
+    needs: [api, api-java]
     # Real model calls cost money and need the secret, which forked PRs don't get.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     services:
@@ -119,12 +161,27 @@ jobs:
           fi
       - if: steps.key.outputs.present == 'true'
         run: pip install -e . && python ../data/load_local.py
-      - name: Run golden set per model
+      - name: Run golden set per model (Python backend, in-process)
         if: steps.key.outputs.present == 'true'
-        run: jq-regress run --models "${{ inputs.models || 'all' }}" --min-pass-rate "$MIN_PASS_RATE"
+        run: jq-regress run --models "${{ inputs.models || 'all' }}" --min-pass-rate "$MIN_PASS_RATE" --backend-name python
+      - uses: actions/setup-java@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Run golden set per model (Java backend, over HTTP)
+        if: steps.key.outputs.present == 'true'
+        run: |
+          (cd ../api-java && ./gradlew --no-daemon -q bootJar -x test)
+          PORT=8080 AUDIT_DB_PATH=/tmp/audit-java.db REGRESSION_DIR=../regression \
+            java -jar ../api-java/build/libs/jonoe-query-api-java-0.1.0.jar > /tmp/java.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:8080/ready && break; sleep 2; done
+          jq-regress run --models "${{ inputs.models || 'all' }}" --min-pass-rate "$MIN_PASS_RATE" \
+            --backend-url http://localhost:8080 --backend-name java
       - name: Job summary
         if: always() && steps.key.outputs.present == 'true'
-        run: cat ../regression/reports/latest.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat ../regression/reports/latest-python.md ../regression/reports/latest-java.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always() && steps.key.outputs.present == 'true'
         with:
@@ -156,8 +213,9 @@ jobs:
   images:
     name: Docker images build
     runs-on: ubuntu-24.04
-    needs: [api, web]
+    needs: [api, api-java, web]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f api/Dockerfile -t jonoe-query-api .
+      - run: docker build -f api-java/Dockerfile -t jonoe-query-api-java .
       - run: docker build -t jonoe-query-web web

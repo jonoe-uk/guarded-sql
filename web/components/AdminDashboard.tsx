@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { BackendSwitch } from "./BackendSwitch";
 import { Wordmark } from "./brand/Logo";
 import { Check, Close } from "./icons";
 import { ThemeToggle } from "./ThemeToggle";
@@ -69,16 +70,26 @@ export function AdminDashboard() {
   const [report, setReport] = useState<Report | null | "none">(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch("/api/v1/admin/audit?limit=200")
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(setAudit)
-      .catch((s) => setError(s === 403 ? "Admin role required." : "Could not load the audit log."));
+      .then((d) => {
+        setError(null);
+        setAudit(d);
+      })
+      .catch((s) => {
+        setAudit(null);
+        setError(s === 403 ? "Admin role required." : "Could not load the audit log from this backend.");
+      });
     fetch("/api/v1/admin/regression")
       .then((r) => (r.status === 404 ? "none" : r.ok ? r.json() : Promise.reject(r.status)))
       .then(setReport)
       .catch(() => setReport("none"));
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const total = audit ? Object.values(audit.stats).reduce((a, b) => a + b, 0) : 0;
   const totalCost = audit?.items.reduce((a, r) => a + (r.cost_usd ?? 0), 0) ?? 0;
@@ -106,6 +117,10 @@ export function AdminDashboard() {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="font-display text-[36px] leading-tight font-semibold tracking-[-0.02em]">Oversight</h1>
         <p className="mt-1 text-muted">Every question asked, and how each model scores on the golden set.</p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <BackendSwitch onSwitched={load} />
+          <span className="text-sm text-muted">Each backend keeps its own audit log.</span>
+        </div>
 
         <div className="mt-6 inline-flex rounded-full border border-hairline bg-raised p-1" role="tablist">
           {(["audit", "regression"] as const).map((t) => (

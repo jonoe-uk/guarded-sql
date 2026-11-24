@@ -5,7 +5,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 
-import { apiUrl } from "@/lib/config";
+import { apiUrlFor, currentBackend } from "@/lib/config";
 import { isAllowed, safeQuery } from "@/lib/proxy-rules";
 import { getApiToken } from "@/lib/session";
 
@@ -35,8 +35,12 @@ async function forward(req: NextRequest, ctx: { params: Promise<{ path: string[]
     if (body.length > MAX_BODY_BYTES) return NextResponse.json({ detail: "body too large" }, { status: 413 });
   }
 
+  const backend = await currentBackend();
+  const base = apiUrlFor(backend);
+  if (!base) return NextResponse.json({ detail: "no backend configured" }, { status: 503 });
+
   const requestId = crypto.randomUUID().replaceAll("-", "");
-  const upstream = await fetch(`${apiUrl()}/v1/${joined}${safeQuery(req.nextUrl.searchParams)}`, {
+  const upstream = await fetch(`${base}/v1/${joined}${safeQuery(req.nextUrl.searchParams)}`, {
     method: req.method,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -49,12 +53,18 @@ async function forward(req: NextRequest, ctx: { params: Promise<{ path: string[]
     signal: req.signal,
   }).catch(() => null);
 
-  if (!upstream) return NextResponse.json({ detail: "API unavailable", request_id: requestId }, { status: 502 });
+  if (!upstream) {
+    return NextResponse.json(
+      { detail: "API unavailable", request_id: requestId, backend },
+      { status: 502, headers: { "X-Backend": backend } },
+    );
+  }
 
   const headers = new Headers({
     "Content-Type": upstream.headers.get("content-type") ?? "application/json",
     "Cache-Control": "no-store",
     "X-Request-ID": upstream.headers.get("x-request-id") ?? requestId,
+    "X-Backend": backend,
   });
   const retryAfter = upstream.headers.get("retry-after");
   if (retryAfter) headers.set("Retry-After", retryAfter);

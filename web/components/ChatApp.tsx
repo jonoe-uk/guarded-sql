@@ -6,6 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { SseParser } from "@/lib/sse";
 
+import { BACKENDS, type BackendId, isBackendId } from "@/lib/backends";
+
+import { BackendSwitch } from "./BackendSwitch";
 import { Wordmark } from "./brand/Logo";
 import { ArrowUp, Close, Gauge, Logout, Menu, Plus, Shield, Trash } from "./icons";
 import { MessageView } from "./MessageView";
@@ -72,24 +75,39 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
     }
   }, []);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const [meRes, modelRes] = await Promise.all([api<Me>("me"), api<Model[]>("models")]);
-        setMe(meRes);
-        setModels(modelRes);
-        setModel(modelRes.find((m) => m.default)?.id ?? modelRes[0]?.id ?? "");
-        await refreshConversations();
-      } catch (e) {
-        const status = (e as { status?: number }).status;
-        if (status === 401) router.push("/login");
-        else setBanner(status === 403 ? "Your account has no role assigned." : "The API is unavailable right now.");
-      }
-    })();
+  const loadSession = useCallback(async () => {
+    try {
+      const [meRes, modelRes] = await Promise.all([api<Me>("me"), api<Model[]>("models")]);
+      setMe(meRes);
+      setModels(modelRes);
+      setModel(modelRes.find((m) => m.default)?.id ?? modelRes[0]?.id ?? "");
+      await refreshConversations();
+      return true;
+    } catch (e) {
+      const status = (e as { status?: number }).status;
+      if (status === 401) router.push("/login");
+      else setBanner(status === 403 ? "Your account has no role assigned." : "This backend is unavailable right now.");
+      return false;
+    }
   }, [refreshConversations, router]);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    // Fetch-on-mount: state is set after the requests resolve, not synchronously in the effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadSession();
+  }, [loadSession]);
+
+  async function switchBackend(id: BackendId) {
+    // Conversations live in each backend's own store, so a switch starts a fresh chat.
+    setConversationId(null);
+    setMessages([]);
+    setConversations([]);
+    setBanner(null);
+    if (await loadSession()) setBanner(`Now answering with the ${BACKENDS[id].label} backend (${BACKENDS[id].stack}).`);
+  }
+
+  useEffect(() => {
+    if (messages.length) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
 
   useEffect(() => {
@@ -149,7 +167,12 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
               setConversationId(d.conversation_id as string);
               patch(id, (m) => ({
                 ...m,
-                meta: { model: d.model_label as string, modelId: d.model as string, requestId: d.request_id as string },
+                meta: {
+                  model: d.model_label as string,
+                  modelId: d.model as string,
+                  requestId: d.request_id as string,
+                  backend: isBackendId(d.backend) ? d.backend : undefined,
+                },
               }));
               break;
             case "sql":
@@ -357,7 +380,8 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
           <div className="md:hidden">
             <Wordmark className="h-[18px] w-auto" />
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+            <BackendSwitch onSwitched={switchBackend} disabled={busy} />
             <span className="hidden items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 font-mono text-[11px] tracking-[0.06em] text-muted uppercase lg:flex">
               <Shield width={13} height={13} /> {SCOPE[role]}
             </span>

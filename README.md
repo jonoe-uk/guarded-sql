@@ -7,17 +7,22 @@ natural-language-to-SQL over Microsoft Fabric, with token streaming, Auth0 sign-
 access enforced in the API *and* the warehouse, a selectable model per conversation, a result-based
 regression suite that gates CI, and OWASP-aligned security controls.
 
+There are **two interchangeable backends**, one in **Python (FastAPI)** and one in **Java (Spring Boot)**,
+behind one front end. A switch in the header picks which one answers. Both implement the same HTTP
+contract and the same security rules, checked by shared contract fixtures that run in both test suites.
+
 All data is synthetic and generated in this repo from a fixed seed (`data/generate.py`).
 No client code, data, schemas or names are used.
 
 ![Analyst asking a question: generated SQL, results table and streamed summary, then a blocked request for invoice amounts](docs/img/chat-light.png)
 
 <details>
-<summary>More screens: sign-in, start screen, dark theme, admin, mobile</summary>
+<summary>More screens: Java backend, sign-in, start screen, dark theme, admin, mobile</summary>
 
 | | |
 |---|---|
-| ![Sign-in](docs/img/login-light.png) | ![Start screen](docs/img/start-light.png) |
+| ![Same question answered by the Java backend](docs/img/chat-java.png) | ![Sign-in](docs/img/login-light.png) |
+| ![Start screen](docs/img/start-light.png) | |
 | ![Chat, dark theme](docs/img/chat-dark.png) | ![Mobile](docs/img/mobile-chat.png) |
 | ![Admin audit log, dark theme](docs/img/admin-dark.png) | |
 
@@ -28,6 +33,7 @@ No client code, data, schemas or names are used.
 ## Contents
 
 - [Architecture](#architecture)
+- [Two backends, one contract](#two-backends-one-contract)
 - [Run it locally](#run-it-locally)
 - [How a question is answered](#how-a-question-is-answered)
 - [Roles and access control](#roles-and-access-control)
@@ -47,14 +53,19 @@ flowchart LR
     subgraph Vercel["Vercel: Next.js"]
         BFF["BFF route handlers<br/>session cookie → access token<br/>X-Request-ID · origin check · path allowlist"]
     end
-    subgraph ACA["Azure Container Apps: FastAPI"]
-        AUTH["JWT verify (Auth0 JWKS)<br/>role → policy"]
-        RL["Rate limit · Pydantic validation"]
-        ENG["Engine<br/>NL → SQL → guard → run → summarise"]
-        GUARD["SQL guard (sqlglot, tsql)<br/>SELECT only · allowlists · TOP N"]
-        LLM["Provider registry<br/>Claude Sonnet / Haiku / Opus"]
-        TTL["TTL stores<br/>conversations · results"]
-        AUD[("Audit log<br/>append-only")]
+    subgraph ACA["Azure Container Apps"]
+        subgraph PY["Python API · FastAPI"]
+            AUTH["JWT verify (Auth0 JWKS)<br/>role → policy"]
+            RL["Rate limit · Pydantic validation"]
+            ENG["Engine<br/>NL → SQL → guard → run → summarise"]
+            GUARD["SQL guard (sqlglot, tsql)<br/>SELECT only · allowlists · TOP N"]
+            LLM["Provider registry<br/>Claude Sonnet / Haiku / Opus"]
+            TTL["TTL stores<br/>conversations · results"]
+            AUD[("Audit log<br/>append-only")]
+        end
+        subgraph JV["Java API · Spring Boot"]
+            JAPI["Same contract and rules<br/>Nimbus JWT · JSqlParser guard<br/>Anthropic Java SDK · JDBC"]
+        end
     end
     subgraph Fabric["Microsoft Fabric"]
         WH[("Warehouse (T-SQL)<br/>GRANTs per role · RLS")]
@@ -64,7 +75,10 @@ flowchart LR
     ANT["Anthropic API"]
 
     UI -- "fetch / SSE" --> BFF
-    BFF -- "Bearer token + X-Request-ID" --> AUTH
+    BFF -- "Bearer token + X-Request-ID<br/>(backend chosen by the user)" --> AUTH
+    BFF -.-> JAPI
+    JAPI -.-> WH
+    JAPI -.-> ANT
     BFF <-. "login" .-> A0
     AUTH --> RL --> ENG
     ENG --> LLM --> ANT
@@ -82,8 +96,11 @@ flowchart LR
   and as a thin progress bar. The browser only talks to
   same-origin BFF route handlers, which attach the user's access token server-side and stream SSE
   straight through.
-- **API**: FastAPI on Python 3.12, async. It streams Server-Sent Events: `meta` → `sql` → `rows` →
-  `token`… → `done` (or `error`).
+- **APIs**: two implementations of one contract.
+  - `api/`: FastAPI on Python 3.12, async.
+  - `api-java/`: Spring Boot 3.5 on Java 21 with virtual threads.
+
+  Both stream Server-Sent Events: `meta` → `sql` → `rows` → `token`… → `done` (or `error`).
 - **Data**: Microsoft Fabric Warehouse queried in T-SQL over pyodbc + ODBC Driver 18, signed in with
   Entra ID tokens (managed identity or service principal, no passwords in connection strings).
   Locally and in CI a SQL Server 2022 container stands in, behind the same `DataSource` interface
@@ -102,7 +119,8 @@ docker compose up --build
 
 Open <http://localhost:3000> and pick a role. Compose starts SQL Server, seeds it (schema, about 6,200
 synthetic rows, roles, column grants, RLS and one read-only login per role), then starts the API on
-`:8000` and the web app on `:3000`.
+`:8000`, the Java API on `:8080` and the web app on `:3000`. Use the **Python | Java** switch in the
+header to choose which backend answers.
 
 <details>
 <summary>Without Docker (for development)</summary>
@@ -112,8 +130,12 @@ synthetic rows, roles, column grants, RLS and one read-only login per role), the
 cd api && python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
 cp ../.env .env && uvicorn app.asgi:app --reload
 
-# Web
-cd web && npm ci && API_URL=http://localhost:8000 AUTH_MODE=dev DEV_JWT_SECRET=... npm run dev
+# Java API (Java 21; same .env values)
+cd api-java && set -a && . ../.env && set +a && ./gradlew bootRun        # :8080
+
+# Web (set one or both backend URLs)
+cd web && npm ci && API_URL_PYTHON=http://localhost:8000 API_URL_JAVA=http://localhost:8080 \
+  AUTH_MODE=dev DEV_JWT_SECRET=... npm run dev
 ```
 </details>
 
@@ -121,8 +143,53 @@ Checks (the same ones CI runs):
 
 ```bash
 cd api && ruff check . ../data && ruff format --check . ../data && mypy app && pytest -q
+cd api-java && ./gradlew test
 cd web && npm run lint && npm run typecheck && npm test && npm run build
 ```
+
+## Two backends, one contract
+
+The front end doesn't know or care which language answers. The BFF stores the user's choice in an
+httpOnly cookie, forwards each request to `API_URL_PYTHON` or `API_URL_JAVA`, and stamps the response
+with `X-Backend`. Each answer in the UI is labelled with the API that served it. Switching starts a fresh
+conversation, because each backend keeps its own conversations and audit log.
+
+| Concern | Python (`api/`) | Java (`api-java/`) |
+|---|---|---|
+| Web framework | FastAPI, async | Spring Boot 3.5 (MVC on virtual threads) |
+| Streaming | `StreamingResponse` (SSE) | `StreamingResponseBody` (SSE) |
+| Validation | Pydantic v2 | Jakarta Bean Validation; unknown fields rejected |
+| Auth | PyJWT + Auth0 JWKS | Nimbus JOSE + JWT + Auth0 JWKS |
+| SQL guard | sqlglot (`tsql`) | JSqlParser 5 (square-bracket T-SQL) |
+| LLM | `anthropic` Python SDK | `anthropic-java` SDK |
+| Warehouse | pyodbc + ODBC Driver 18 | Microsoft JDBC driver 13 |
+| Entra ID tokens | `azure-identity` (Python) | `azure-identity` (Java) |
+| Audit log | SQLite (append-only triggers) | SQLite via `sqlite-jdbc` (same schema) |
+| Logs | JSON, request ID | Logstash JSON, request ID in MDC |
+
+**What keeps them equivalent:**
+
+- **Same HTTP contract:** routes, JSON field names, SSE event names, error codes and status codes
+  (validation errors are `422` in both).
+- **[`contracts/guard-cases.json`](contracts/guard-cases.json):** 49 SQL guard cases (allowed queries,
+  DDL, injection attempts, role and column violations, row caps). Both test suites run every case and
+  must return the same outcome and error code.
+- **One model registry:** the Java build bundles [`api/app/models.yaml`](api/app/models.yaml), so both
+  offer the same models, effort settings and pricing.
+- **Same prompts:** a Java test checks its prompt text line by line against `api/app/llm/prompts.py`.
+- **Same catalog:** both test suites check their schema catalog against `data/sql/01_schema.sql`.
+- **Same database and security:** both use one read-only identity per role against the same warehouse,
+  grants and row-level security.
+- **Same golden set:** `jq-regress run --backend-url …` grades either backend over HTTP (see below).
+
+**Known differences**, all deliberate:
+
+- The Java guard allows a fixed list of SQL functions. The Python guard accepts any function sqlglot
+  recognises and checks unrecognised ones against its own list. Java is the stricter of the two.
+- Java leaves the table aliases in the executed SQL as the model wrote them; Python's guard rewrites
+  the query with fully qualified columns. The rows returned are the same.
+- CORS origins: Python reads `CORS_ORIGINS` (a JSON list), Java reads `CORS_ORIGINS_CSV`
+  (comma-separated). The BFF calls both server to server, so neither matters for the UI.
 
 ## How a question is answered
 
@@ -224,6 +291,7 @@ attempts. Each case has an **expected result set** (`regression/expected/*.json`
 cd api
 jq-regress run --models all --min-pass-rate 0.85     # per-model report; exit 1 below threshold
 jq-regress run --models claude-haiku-5-5 --cases v01_vendor_count,s04_injection_drop
+jq-regress run --backend-url http://localhost:8080 --backend-name java   # grade the Java API over HTTP
 jq-regress check-expected                             # fixtures still match reference SQL (no LLM)
 jq-regress refresh-expected                           # regenerate fixtures after changing the seed
 ```
@@ -233,7 +301,8 @@ model's **pass rate, p50/p95 latency, total cost and cost per question**, plus e
 
 **CI**: the `api` job runs lint, `mypy --strict`, unit tests, SQL Server integration tests and
 `check-expected` on every push. The `regression` job runs the golden set against every registered
-model with the `ANTHROPIC_API_KEY` repository secret and **fails below the threshold** (repository
+model on **both backends** (Python in-process, Java over HTTP) with the `ANTHROPIC_API_KEY`
+repository secret, and **fails below the threshold** (repository
 variable `REGRESSION_MIN_PASS_RATE`, default 0.85). It posts the Markdown report as the job summary
 and uploads the JSON as an artifact.
 
@@ -255,7 +324,9 @@ api/                FastAPI service
   app/datasource/     DataSource interface; Fabric and local SQL Server implementations
   app/regression/     golden set runner, result comparison, jq-regress CLI
   tests/              unit, API and SQL Server integration tests
-web/                Next.js app + BFF (route handlers, Auth0 / dev sign-in, proxy)
+api-java/           Spring Boot service with the same contract (guard, engine, providers, auth, audit)
+contracts/          guard-cases.json, run by both backends' test suites
+web/                Next.js app + BFF (route handlers, Auth0 / dev sign-in, backend switch, proxy)
 data/               seeded synthetic data generator, T-SQL schema and security scripts
 fabric/             Fabric provisioning + load script, principal mapping, capacity pause/resume
 regression/         golden.yaml, expected result sets, reports
@@ -264,7 +335,8 @@ docs/               Auth0 and deployment guides
 
 ## Deployment and cost
 
-- **Web** → Vercel. **API** → Azure Container Apps with one user-assigned managed identity per role.
+- **Web** → Vercel. **APIs** → Azure Container Apps, one container app per backend, sharing the same
+  user-assigned managed identities (one per role).
   **Data** → Fabric Warehouse. See [docs/deploy.md](docs/deploy.md), [docs/auth0.md](docs/auth0.md)
   and [fabric/README.md](fabric/README.md).
 - **Live demo logins**: one read-only Auth0 account per role (see docs/auth0.md §4).

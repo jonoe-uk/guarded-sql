@@ -39,6 +39,7 @@ export type Message = {
     costUsd?: number;
     requestId?: string;
     servedBy?: string;
+    backend?: "python" | "java";
   };
   streaming: boolean;
 };

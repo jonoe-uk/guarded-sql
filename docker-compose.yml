@@ -1,4 +1,5 @@
-# Local stack: SQL Server (stands in for Fabric) + seed job + FastAPI + Next.js.
+# Local stack: SQL Server (stands in for Fabric) + seed job + two interchangeable APIs
+# (Python/FastAPI on :8000, Java/Spring Boot on :8080) + the Next.js UI, which can switch between them.
 #   cp .env.example .env   # then set ANTHROPIC_API_KEY
 #   docker compose up --build
 # Open http://localhost:3000 and pick a role.
@@ -56,10 +57,36 @@ services:
     depends_on:
       seed: { condition: service_completed_successfully }
 
+  api-java:
+    build: { context: ., dockerfile: api-java/Dockerfile }
+    environment:
+      MSSQL_HOST: mssql
+      MSSQL_DATABASE: jonoe_query
+      LOCAL_VIEWER_PASSWORD: ${LOCAL_VIEWER_PASSWORD}
+      LOCAL_ANALYST_PASSWORD: ${LOCAL_ANALYST_PASSWORD}
+      LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD}
+      APP_ENV: development
+      DATA_SOURCE: local
+      AUTH_MODE: ${AUTH_MODE:-dev}
+      DEV_JWT_SECRET: ${DEV_JWT_SECRET}
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CORS_ORIGINS_CSV: http://localhost:3000
+      LOG_LEVEL: INFO
+    volumes:
+      - audit-java:/srv/api-java/var
+      - ./regression/reports:/srv/regression/reports
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      seed: { condition: service_completed_successfully }
+
   web:
     build: { context: ./web }
     environment:
-      API_URL: http://api:8000
+      API_URL_PYTHON: http://api:8000
+      API_URL_JAVA: http://api-java:8080
+      DEFAULT_BACKEND: ${DEFAULT_BACKEND:-python}
       AUTH_MODE: ${AUTH_MODE:-dev}
       APP_ENV: development
       DEV_JWT_SECRET: ${DEV_JWT_SECRET}
@@ -72,6 +99,8 @@ services:
     ports: ["127.0.0.1:3000:3000"]
     depends_on:
       api: { condition: service_healthy }
+      api-java: { condition: service_healthy }
 
 volumes:
   audit:
+  audit-java:

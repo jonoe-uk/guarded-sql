@@ -59,11 +59,27 @@ async def _run(args: argparse.Namespace) -> int:
     if args.cases:
         wanted = set(args.cases.split(","))
         cases = [c for c in cases if c.id in wanted]
-    ds = build_data_source(s)
     reports = []
+    target = args.backend_url or "in-process (python engine)"
     for model_id in ids:
-        print(f"running {len(cases)} cases on {model_id} ...", flush=True)
-        r = await run_model(ds, models, model_id, cases, s.regression_dir, s.max_rows, args.concurrency)
+        print(f"running {len(cases)} cases on {model_id} via {target} ...", flush=True)
+        if args.backend_url:
+            from app.regression.http_runner import run_model_http
+
+            r = await run_model_http(
+                args.backend_url.rstrip("/"),
+                s.dev_jwt_secret.get_secret_value(),
+                s.dev_jwt_issuer,
+                s.roles_claim,
+                model_id,
+                cases,
+                s.regression_dir,
+                args.concurrency,
+            )
+        else:
+            r = await run_model(
+                build_data_source(s), models, model_id, cases, s.regression_dir, s.max_rows, args.concurrency
+            )
         print(
             f"  {r.passed}/{r.total} passed ({r.pass_rate:.1%}), p50 {r.latency_p50_ms} ms, "
             f"cost ${r.total_cost_usd:.4f}"
@@ -71,11 +87,14 @@ async def _run(args: argparse.Namespace) -> int:
         reports.append(r)
 
     report = build_report(reports, args.min_pass_rate, len(cases))
+    report["backend"] = args.backend_name or ("http" if args.backend_url else "python")
+    report["target"] = target
     out = s.regression_reports_dir
     out.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     md = render_markdown(report)
-    for name in (f"report-{stamp}", "latest"):
+    names = [f"report-{report['backend']}-{stamp}", f"latest-{report['backend']}", "latest"]
+    for name in names:
         (out / f"{name}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
         (out / f"{name}.md").write_text(md, encoding="utf-8")
     print(md)
@@ -92,6 +111,12 @@ def main() -> None:
     run.add_argument("--cases", default="")
     run.add_argument("--min-pass-rate", type=float, default=0.85)
     run.add_argument("--concurrency", type=int, default=4)
+    run.add_argument(
+        "--backend-url",
+        default="",
+        help="grade a running backend over HTTP (e.g. the Java API at http://localhost:8080)",
+    )
+    run.add_argument("--backend-name", default="", help="label for the report, e.g. python or java")
     sub.add_parser("check-expected", help="verify fixtures against reference SQL (no LLM)")
     sub.add_parser("refresh-expected", help="regenerate fixtures from reference SQL")
     args = ap.parse_args()

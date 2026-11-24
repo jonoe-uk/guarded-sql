@@ -94,6 +94,7 @@ def test_chat_stream_happy_path(env, make_token):
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
     names = [e for e, _ in events]
     assert names[0] == "meta" and names[-1] == "done"
+    assert events[0][1]["backend"] == "python" and r.headers["x-backend"] == "python"
     assert "sql" in names and "rows" in names and "token" in names
     sql = next(d for e, d in events if e == "sql")["sql"]
     assert sql.startswith("SELECT TOP")

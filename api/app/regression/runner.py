@@ -154,7 +154,8 @@ def build_report(reports: list[ModelReport], threshold: float, case_count: int) 
 
 def render_markdown(report: dict[str, Any]) -> str:
     lines = [
-        f"# Regression report ({report['generated_at']})",
+        f"# Regression report ({report['generated_at']})"
+        + (f" · {report['backend']} backend" if report.get("backend") else ""),
         "",
         f"{report['case_count']} golden cases · pass threshold {report['threshold']:.0%} · "
         f"overall: {'PASS' if report['passed'] else 'FAIL'}",

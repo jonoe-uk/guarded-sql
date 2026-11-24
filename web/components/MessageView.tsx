@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { BACKENDS } from "@/lib/backends";
+
 import { MarkTile } from "./brand/Logo";
 import { Alert, Check, Chevron, Copy } from "./icons";
 import { ResultTable } from "./ResultTable";
@@ -100,6 +102,7 @@ function SqlBlock({ m }: { m: Message }) {
 export function MessageView({ m }: { m: Message }) {
   const meta = m.meta
     ? [
+        m.meta.backend ? `${BACKENDS[m.meta.backend].label} API` : null,
         m.meta.model,
         m.meta.servedBy && m.meta.servedBy !== m.meta.modelId ? `fallback: ${m.meta.servedBy}` : null,
         m.meta.latencyMs != null ? `${(m.meta.latencyMs / 1000).toFixed(1)} s` : null,
