@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { BackendSwitch } from "./BackendSwitch";
-import { Wordmark } from "./brand/Logo";
+import { DivisionLockup } from "./brand/Logo";
 import { Check, Close } from "./icons";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -101,9 +101,9 @@ export function AdminDashboard() {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-20 border-b border-hairline bg-surface/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" aria-label="Back to chat" className="flex items-baseline gap-2.5">
-            <Wordmark className="h-5 w-auto" />
-            <span className="font-display text-base font-medium text-muted">Admin</span>
+          <Link href="/" aria-label="Back to chat" className="flex items-center gap-3">
+            <DivisionLockup height={16} />
+            <span className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Query admin</span>
           </Link>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
@@ -238,7 +238,7 @@ export function AdminDashboard() {
                       <span className="text-2xl text-muted">%</span>
                     </p>
                     <div className="relative mt-4 h-1.5 overflow-hidden rounded-full bg-hairline" aria-hidden="true">
-                      <div className="slash-gradient h-full rounded-full" style={{ width: `${m.pass_rate * 100}%` }} />
+                      <div className="accent-band h-full rounded-full" style={{ width: `${m.pass_rate * 100}%` }} />
                       <div className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${report.threshold * 100}%` }} />
                     </div>
                     <dl className="mt-4 grid grid-cols-3 gap-2 font-mono text-[12px]">

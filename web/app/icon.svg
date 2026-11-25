@@ -2,10 +2,9 @@
 <rect width="512" height="512" rx="116" fill="#07070D"></rect>
 <g transform="translate(256 256) scale(2.5) translate(-459 -50)" stroke-linecap="round" stroke-linejoin="round">
 
-<defs><linearGradient id="slash3" gradientUnits="userSpaceOnUse" x1="408.2" y1="85.6" x2="509.8" y2="14.4"><stop offset="0.000" stop-color="#EF9859"></stop><stop offset="0.333" stop-color="#E9679B"></stop><stop offset="0.667" stop-color="#983FB8"></stop><stop offset="1.000" stop-color="#4A6CF7"></stop></linearGradient></defs>
 <path d="M490.9 27.6 A39 39 0 1 0 488.9 75.1" stroke="#F4F5F8" stroke-width="22"></path>
 <line x1="408.2" y1="85.6" x2="509.8" y2="14.4" stroke="#07070D" stroke-width="28"></line>
-<line x1="408.2" y1="85.6" x2="509.8" y2="14.4" stroke="url(#slash3)" stroke-width="16"></line>
+<line x1="408.2" y1="85.6" x2="509.8" y2="14.4" stroke="#EF9859" stroke-width="16"></line>
 
 </g>
 </svg>

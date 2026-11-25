@@ -9,7 +9,7 @@ import { SseParser } from "@/lib/sse";
 import { BACKENDS, type BackendId, isBackendId } from "@/lib/backends";
 
 import { BackendSwitch } from "./BackendSwitch";
-import { Wordmark } from "./brand/Logo";
+import { DivisionLockup, Wordmark } from "./brand/Logo";
 import { ArrowUp, Close, Gauge, Logout, Menu, Plus, Shield, Trash } from "./icons";
 import { MessageView } from "./MessageView";
 import { ThemeToggle } from "./ThemeToggle";
@@ -266,9 +266,9 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
-        <Link href="/" aria-label="jonoe̸ Query home" className="flex items-baseline gap-2.5">
-          <Wordmark className="h-[22px] w-auto" />
-          <span className="font-display text-lg font-medium tracking-tight text-muted">Query</span>
+        <Link href="/" aria-label="jonoe̸ open source: Query home" className="flex flex-col gap-2">
+          <DivisionLockup height={18} />
+          <span className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Query</span>
         </Link>
         <button
           type="button"
@@ -417,7 +417,7 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
           <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-40 sm:px-6">
             {!messages.length ? (
               <section className="fade-up pt-[12vh]">
-                <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Vendor intelligence · synthetic data</p>
+                <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Query · synthetic vendor data</p>
                 <h1 className="mt-4 font-display text-[clamp(2.25rem,5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em]">
                   What would you like
                   <br />

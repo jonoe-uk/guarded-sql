@@ -89,11 +89,15 @@ flowchart LR
     ENG --> AUD
 ```
 
-- **Frontend**: Next.js 16 App Router, TypeScript, Tailwind v4, styled with the jonoe̸ brand system:
-  the official wordmark and e̸ app icon (`web/public/brand/`), brand colour tokens in light and dark
-  themes (`web/app/globals.css`), Outfit, Inter and JetBrains Mono self-hosted (no third-party font
-  requests, so the strict CSP holds), monoline icons, and the slash gradient used only on the logo
-  and as a thin progress bar. The browser only talks to
+- **Frontend**: Next.js 16 App Router, TypeScript, Tailwind v4, styled with the jonoe̸ brand system.
+  - **Division:** jonoe̸ Query belongs to the **open-source division**. It carries the
+    `jonoe̸ open source` lockup with the slash in `brand-open-source` orange (`web/public/brand/`), and
+    orange is its only accent.
+  - **Where orange appears:** the logo slash, bands, the progress bar and chart fills. It is never used
+    for text or buttons, and never as thin lines on light backgrounds.
+  - **Tokens and type:** brand colour tokens in light and dark themes (`web/app/globals.css`).
+    Outfit, Inter and JetBrains Mono are self-hosted, so the strict CSP holds.
+  - **Icons:** monoline, as the brand book specifies. The browser only talks to
   same-origin BFF route handlers, which attach the user's access token server-side and stream SSE
   straight through.
 - **APIs**: two implementations of one contract.

@@ -10,6 +10,9 @@
   --hairline: #e2e4ea;
   --control: #858995; /* control borders: 3:1 on surface (hairline is decorative only) */
   --scrim: rgb(11 11 18 / 0.4);
+  /* jonoe̸ Query belongs to the open-source division, so its one accent is brand-open-source.
+     Graphics only (the slash, bands, fills, chart series): never text or buttons. Same in both themes. */
+  --accent: #ef9859;
   color-scheme: light;
 }
 
@@ -48,6 +51,11 @@
   --color-slash-pink: #e9679b;
   --color-slash-purple: #983fb8;
   --color-slash-blue: #4a6cf7;
+  /* Division colours (design system "Divisions and colour"): one solid slash colour per division. */
+  --color-brand-consulting: #4a6cf7;
+  --color-brand-open-source: #ef9859;
+  --color-brand-product: #e9679b;
+  --color-accent: var(--accent);
 
   --font-display: "Outfit Variable", system-ui, sans-serif;
   --font-sans: "Inter Variable", system-ui, sans-serif;
@@ -69,7 +77,7 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, #4a6cf7 28%, transparent);
+  background: color-mix(in srgb, #ef9859 35%, transparent);
 }
 
 @layer base {
@@ -79,15 +87,16 @@ body {
   }
 }
 
-/* The slash gradient: graphics only (never text), used sparingly. */
-.slash-gradient {
-  background: linear-gradient(90deg, #ef9859 0%, #e9679b 33.3%, #983fb8 66.7%, #4a6cf7 100%);
+/* Division accent band (open source orange). Orange is light: on light surfaces use it as a band or
+   fill, never as a thin line or small icon. Graphics only, never text. */
+.accent-band {
+  background: var(--accent);
 }
 
-/* Thin indeterminate progress bar shown while an answer is being produced. */
+/* Indeterminate progress band shown while an answer is being produced. */
 .slash-progress {
   position: relative;
-  height: 2px;
+  height: 4px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--hairline);
@@ -98,7 +107,7 @@ body {
   inset: 0;
   width: 40%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ef9859, #e9679b, #983fb8, #4a6cf7);
+  background: var(--accent);
   animation: slash-sweep 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
 }
 @keyframes slash-sweep {
