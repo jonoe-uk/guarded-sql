@@ -1,0 +1,20 @@
+{
+ "columns": [
+  "status",
+  "n"
+ ],
+ "rows": [
+  [
+   "Late",
+   252
+  ],
+  [
+   "Delivered",
+   1228
+  ],
+  [
+   "Scheduled",
+   77
+  ]
+ ]
+}

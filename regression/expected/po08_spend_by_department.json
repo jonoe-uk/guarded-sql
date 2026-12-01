@@ -1,0 +1,32 @@
+{
+ "columns": [
+  "department",
+  "total"
+ ],
+ "rows": [
+  [
+   "Finance",
+   2485438.07
+  ],
+  [
+   "Estates",
+   3032985.66
+  ],
+  [
+   "Operations",
+   3881739.98
+  ],
+  [
+   "Technology",
+   712831.13
+  ],
+  [
+   "Marketing",
+   4329329.71
+  ],
+  [
+   "HR",
+   5664925.73
+  ]
+ ]
+}

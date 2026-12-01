@@ -1,0 +1,12 @@
+{
+ "columns": [
+  "project_code",
+  "budget_gbp"
+ ],
+ "rows": [
+  [
+   "PRJ-0039",
+   4982000.0
+  ]
+ ]
+}

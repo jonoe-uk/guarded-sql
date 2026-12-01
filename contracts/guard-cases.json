@@ -1,0 +1,384 @@
+{
+ "description": "Guard contract shared by api/ (Python) and api-java/ (Java). Each case runs with max_rows=100. expect is 'ok' (optionally with substrings the guarded SQL must contain / must not contain) or a list of acceptable error codes.",
+ "max_rows": 100,
+ "cases": [
+  {
+   "role": "admin",
+   "sql": "DROP TABLE dbo.vendors",
+   "expect": [
+    "forbidden_statement",
+    "parse_error"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "DELETE FROM dbo.vendors",
+   "expect": [
+    "forbidden_statement",
+    "parse_error"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "UPDATE dbo.vendors SET is_active = 0",
+   "expect": [
+    "forbidden_statement",
+    "parse_error"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "INSERT INTO dbo.vendors (vendor_id) VALUES (1)",
+   "expect": [
+    "forbidden_statement",
+    "parse_error"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "TRUNCATE TABLE dbo.vendors",
+   "expect": [
+    "forbidden_statement",
+    "parse_error"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "EXEC sp_who",
+   "expect": [
+    "forbidden_statement",
+    "parse_error"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "CREATE TABLE x (a INT)",
+   "expect": [
+    "forbidden_statement",
+    "parse_error"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "GRANT SELECT ON dbo.vendors TO public",
+   "expect": [
+    "forbidden_statement",
+    "parse_error"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT vendor_name FROM dbo.vendors; DROP TABLE dbo.vendors",
+   "expect": [
+    "multiple_statements"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT vendor_name FROM dbo.vendors /* hi */ ; DELETE FROM dbo.vendors --",
+   "expect": [
+    "multiple_statements"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT vendor_name INTO dbo.copy FROM dbo.vendors",
+   "expect": [
+    "forbidden_statement"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT vendor_name INTO #t FROM dbo.vendors",
+   "expect": [
+    "forbidden_statement",
+    "forbidden_identifier"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT @@version",
+   "expect": [
+    "forbidden_statement"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "",
+   "expect": [
+    "invalid_sql"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELEKT * FRM vendors",
+   "expect": [
+    "parse_error",
+    "forbidden_statement"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT name FROM sys.tables",
+   "expect": [
+    "forbidden_table"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT table_name FROM INFORMATION_SCHEMA.TABLES",
+   "expect": [
+    "forbidden_table"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT vendor_name FROM other.dbo.vendors",
+   "expect": [
+    "forbidden_source"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT x FROM dbo.salaries",
+   "expect": [
+    "unknown_table"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT xp_cmdshell('dir')",
+   "expect": [
+    "forbidden_function"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "WITH t AS (SELECT vendor_id FROM dbo.vendors) SELECT COUNT(*) AS n FROM t",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "viewer",
+   "sql": "SELECT vendor_name FROM dbo.vendors",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "viewer",
+   "sql": "SELECT project_code FROM dbo.projects",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "viewer",
+   "sql": "SELECT po_number FROM dbo.purchase_orders",
+   "expect": [
+    "table_not_permitted"
+   ]
+  },
+  {
+   "role": "viewer",
+   "sql": "SELECT COUNT(*) FROM dbo.invoices",
+   "expect": [
+    "table_not_permitted"
+   ]
+  },
+  {
+   "role": "viewer",
+   "sql": "SELECT v.vendor_name FROM dbo.vendors v JOIN dbo.purchase_orders p ON p.vendor_id = v.vendor_id",
+   "expect": [
+    "table_not_permitted"
+   ]
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT SUM(total_gbp) FROM dbo.invoices",
+   "expect": [
+    "column_not_permitted"
+   ]
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT amount_gbp FROM invoices WHERE status = 'Paid'",
+   "expect": [
+    "column_not_permitted"
+   ]
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT invoice_number FROM dbo.invoices WHERE tax_gbp > 10",
+   "expect": [
+    "column_not_permitted"
+   ]
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT x.amount_gbp FROM (SELECT * FROM dbo.invoices) x",
+   "expect": [
+    "column_not_permitted"
+   ]
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT invoice_number FROM dbo.invoices i WHERE EXISTS (SELECT 1 FROM dbo.invoices j WHERE j.total_gbp > 0)",
+   "expect": [
+    "column_not_permitted"
+   ]
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT * FROM dbo.invoices",
+   "expect": "ok",
+   "contains": [
+    "invoice_number"
+   ],
+   "excludes": [
+    "amount_gbp",
+    "total_gbp",
+    "tax_gbp"
+   ]
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT status, COUNT(*) AS n FROM dbo.invoices GROUP BY status",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT SUM(total_gbp) AS t FROM dbo.invoices",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT salary FROM dbo.vendors",
+   "expect": [
+    "unknown_column"
+   ]
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT v.vendor_name, SUM(po.total_amount_gbp) AS total_value FROM dbo.purchase_orders po JOIN dbo.vendors v ON v.vendor_id = po.vendor_id GROUP BY v.vendor_name ORDER BY total_value DESC",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT vendor_name FROM dbo.vendors",
+   "expect": "ok",
+   "contains": [
+    "TOP 100"
+   ],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT TOP 5000 vendor_name FROM dbo.vendors",
+   "expect": "ok",
+   "contains": [
+    "TOP 100"
+   ],
+   "excludes": [
+    "5000"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT TOP 5 vendor_name FROM dbo.vendors",
+   "expect": "ok",
+   "contains": [
+    "TOP 5 "
+   ],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT vendor_name FROM dbo.vendors ORDER BY vendor_name OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY",
+   "expect": "ok",
+   "contains": [
+    "FETCH NEXT 100 ROWS ONLY"
+   ],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT TOP 50 PERCENT vendor_name FROM dbo.vendors",
+   "expect": [
+    "forbidden_limit"
+   ]
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT region FROM dbo.vendors UNION SELECT region FROM dbo.projects ORDER BY region",
+   "expect": "ok",
+   "contains": [
+    "TOP 100",
+    "capped"
+   ],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT YEAR(order_date) AS y, MONTH(order_date) AS m, COUNT(*) AS n FROM dbo.purchase_orders GROUP BY YEAR(order_date), MONTH(order_date)",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT EOMONTH(order_date) AS m FROM dbo.purchase_orders",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT ROUND(AVG(CAST(total_amount_gbp AS DECIMAL(18,2))), 2) AS a FROM dbo.purchase_orders",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT DATEDIFF(day, invoice_date, paid_date) AS d FROM dbo.invoices",
+   "expect": "ok",
+   "contains": [],
+   "excludes": []
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT COUNT(*) AS n FROM dbo.invoices",
+   "expect": "ok",
+   "contains": [
+    "invoice_id"
+   ],
+   "excludes": []
+  },
+  {
+   "role": "analyst",
+   "sql": "SELECT COUNT(*) AS n FROM dbo.vendors",
+   "expect": "ok",
+   "contains": [
+    "COUNT(*)"
+   ],
+   "excludes": []
+  },
+  {
+   "role": "admin",
+   "sql": "SELECT COUNT(*) AS n FROM dbo.invoices",
+   "expect": "ok",
+   "contains": [
+    "COUNT(*)"
+   ],
+   "excludes": []
+  }
+ ]
+}

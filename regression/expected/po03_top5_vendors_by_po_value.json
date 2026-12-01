@@ -1,0 +1,28 @@
+{
+ "columns": [
+  "vendor_name",
+  "total_value"
+ ],
+ "rows": [
+  [
+   "Oliver-Miller",
+   536974.35
+  ],
+  [
+   "Benson, Riley and Martin",
+   481412.71
+  ],
+  [
+   "Taylor-Cook",
+   315653.95
+  ],
+  [
+   "Chambers LLC",
+   309500.76
+  ],
+  [
+   "Williams-Mellor",
+   298232.02
+  ]
+ ]
+}

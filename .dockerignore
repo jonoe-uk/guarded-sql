@@ -1,0 +1,10 @@
+**/.venv
+**/__pycache__
+**/node_modules
+**/.next
+**/.env
+**/.env.local
+api/var
+data/out
+.git
+docs/img

@@ -1,0 +1,24 @@
+{
+ "columns": [
+  "status",
+  "n"
+ ],
+ "rows": [
+  [
+   "Paid",
+   873
+  ],
+  [
+   "Disputed",
+   40
+  ],
+  [
+   "Open",
+   242
+  ],
+  [
+   "Overdue",
+   335
+  ]
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "columns": [
+  "vendor_name",
+  "on_time_pct"
+ ],
+ "rows": [
+  [
+   "Coates-Rice",
+   46.2
+  ]
+ ]
+}
