@@ -1,1 +1,1 @@
-rootProject.name = "jonoe-query-api-java"
+rootProject.name = "guarded-sql-api-java"

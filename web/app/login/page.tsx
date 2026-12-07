@@ -31,7 +31,7 @@ export default async function Login() {
         <DivisionLockup height={26} className="self-start" />
 
         <div className="max-w-xl">
-          <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Query · public demo · synthetic data</p>
+          <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Guarded SQL · public demo · synthetic data</p>
           <h1 className="mt-5 font-display text-[clamp(2.5rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.02em]">
             Your data, in plain English.
           </h1>

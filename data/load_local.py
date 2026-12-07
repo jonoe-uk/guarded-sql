@@ -57,7 +57,7 @@ def run_script(cur: pyodbc.Cursor, path: Path, variables: dict[str, str] | None 
 
 
 def main() -> None:
-    db = os.environ.get("MSSQL_DATABASE", "jonoe_query")
+    db = os.environ.get("MSSQL_DATABASE", "guarded_sql")
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", db):
         raise ValueError("invalid database name")
 

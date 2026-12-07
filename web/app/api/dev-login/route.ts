@@ -18,8 +18,8 @@ export async function POST(req: NextRequest) {
   const token = await new SignJWT({ [ROLES_CLAIM]: [role], name: `Demo ${role}` })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(`dev|demo-${role}`)
-    .setIssuer("jonoe-query-dev")
-    .setAudience("jonoe-query-api")
+    .setIssuer("guarded-sql-dev")
+    .setAudience("guarded-sql-api")
     .setIssuedAt()
     .setExpirationTime(`${DEV_TOKEN_TTL_SECONDS}s`)
     .sign(devSecret());

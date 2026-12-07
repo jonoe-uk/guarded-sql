@@ -1,7 +1,7 @@
 [project]
-name = "jonoe-query-api"
+name = "guarded-sql-api"
 version = "0.1.0"
-description = "jonoe̸ Query: natural-language-to-SQL API over Microsoft Fabric"
+description = "Guarded SQL: natural-language-to-SQL API over Microsoft Fabric"
 requires-python = ">=3.12,<3.14"
 license = { text = "MIT" }
 dependencies = [
@@ -31,7 +31,7 @@ dev = [
 ]
 
 [project.scripts]
-jq-regress = "app.regression.cli:main"
+gs-regress = "app.regression.cli:main"
 
 [build-system]
 requires = ["setuptools>=75"]

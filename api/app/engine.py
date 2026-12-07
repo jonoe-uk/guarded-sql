@@ -19,7 +19,7 @@ from app.rbac import RolePolicy
 from app.sql_guard import GuardedSql, SqlGuardError, guard_sql
 from app.store import Conversation, ConversationStore, TTLCache, Turn, result_cache_key
 
-log = logging.getLogger("jq.engine")
+log = logging.getLogger("gs.engine")
 
 # Errors worth one self-repair attempt: the model can plausibly fix these.
 REPAIRABLE = {"parse_error", "unknown_column", "unknown_table", "db_error"}

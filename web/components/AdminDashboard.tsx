@@ -216,7 +216,7 @@ export function AdminDashboard() {
             <div className="mt-6 rounded-[20px] border border-hairline bg-raised p-8">
               <p className="font-display text-xl font-semibold">No regression report yet</p>
               <p className="mt-2 text-muted">
-                Run <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[13px]">jq-regress run</code> or the CI
+                Run <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[13px]">gs-regress run</code> or the CI
                 regression job to grade every model against the golden set.
               </p>
             </div>

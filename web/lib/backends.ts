@@ -6,7 +6,7 @@ export const BACKENDS = {
 
 export type BackendId = keyof typeof BACKENDS;
 
-export const BACKEND_COOKIE = "jq_backend";
+export const BACKEND_COOKIE = "gs_backend";
 
 export function isBackendId(v: unknown): v is BackendId {
   return v === "python" || v === "java";

@@ -11,10 +11,10 @@ Server 2022 container stands in for it: both sit behind the same `DataSource` in
 
 | Item | Purpose |
 |---|---|
-| Workspace `jonoe-query-demo` | Holds everything, assigned to your F-SKU capacity |
-| Lakehouse `jq_staging` | Landing zone: the synthetic Parquet files under `Files/jonoe_query/` |
-| Warehouse `jq_vendor_wh` | The five tables the API queries, plus roles, column grants and RLS |
-| 3 Entra ID identities | `jq-viewer`, `jq-analyst`, `jq-admin`: read-only, one per app role |
+| Workspace `guarded-sql-demo` | Holds everything, assigned to your F-SKU capacity |
+| Lakehouse `gs_staging` | Landing zone: the synthetic Parquet files under `Files/guarded_sql/` |
+| Warehouse `gs_vendor_wh` | The five tables the API queries, plus roles, column grants and RLS |
+| 3 Entra ID identities | `gs-viewer`, `gs-analyst`, `gs-admin`: read-only, one per app role |
 
 ## 1. Prerequisites
 
@@ -31,7 +31,7 @@ or app registrations (service principals) otherwise:
 
 ```bash
 for r in viewer analyst admin; do
-  az identity create -g rg-jonoe-query -n jq-$r --query clientId -o tsv
+  az identity create -g rg-guarded-sql -n gs-$r --query clientId -o tsv
 done
 ```
 
@@ -44,7 +44,7 @@ secret store (Container Apps secrets / Key Vault references), never in the repo.
 
 ```bash
 python fabric/setup_fabric.py --capacity-id <capacity-guid> \
-  --viewer-sp jq-viewer --analyst-sp jq-analyst --admin-sp jq-admin
+  --viewer-sp gs-viewer --analyst-sp gs-analyst --admin-sp gs-admin
 ```
 
 The script creates the workspace, Lakehouse and Warehouse through the Fabric REST API, writes
@@ -83,7 +83,7 @@ also connects with `ApplicationIntent=ReadOnly` and a per-query timeout.
 ```bash
 DATA_SOURCE=fabric
 FABRIC_SQL_ENDPOINT=<xxxx>.datawarehouse.fabric.microsoft.com
-FABRIC_DATABASE=jq_vendor_wh
+FABRIC_DATABASE=gs_vendor_wh
 FABRIC_TENANT_ID=<tenant-guid>
 FABRIC_VIEWER_CLIENT_ID=...   FABRIC_ANALYST_CLIENT_ID=...   FABRIC_ADMIN_CLIENT_ID=...
 ```
@@ -97,7 +97,7 @@ a few pence a month for this dataset.) While the capacity is paused, queries fai
 `degraded`. The UI shows "The API is unavailable".
 
 ```bash
-export AZ_SUBSCRIPTION_ID=... AZ_RESOURCE_GROUP=rg-jonoe-query FABRIC_CAPACITY_NAME=jqdemo
+export AZ_SUBSCRIPTION_ID=... AZ_RESOURCE_GROUP=rg-guarded-sql FABRIC_CAPACITY_NAME=gsdemo
 ./fabric/capacity.sh status
 ./fabric/capacity.sh pause
 ./fabric/capacity.sh resume     # takes about a minute; then the demo works again

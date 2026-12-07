@@ -60,7 +60,7 @@ def decode_token(token: str, settings: Settings) -> dict[str, Any]:
                 token,
                 settings.dev_jwt_secret.get_secret_value(),
                 algorithms=["HS256"],
-                audience="jonoe-query-api",
+                audience="guarded-sql-api",
                 issuer=settings.dev_jwt_issuer,
                 options=options,
                 leeway=5,

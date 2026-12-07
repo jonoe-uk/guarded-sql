@@ -67,7 +67,7 @@ jobs:
       - name: Tests (unit + SQL Server integration)
         run: pytest -q
       - name: Golden fixtures still match reference SQL
-        run: jq-regress check-expected
+        run: gs-regress check-expected
 
   api-java:
     name: Java API · tests (incl. shared guard contract)
@@ -163,7 +163,7 @@ jobs:
         run: pip install -e . && python ../data/load_local.py
       - name: Run golden set per model (Python backend, in-process)
         if: steps.key.outputs.present == 'true'
-        run: jq-regress run --models "${{ inputs.models || 'all' }}" --min-pass-rate "$MIN_PASS_RATE" --backend-name python
+        run: gs-regress run --models "${{ inputs.models || 'all' }}" --min-pass-rate "$MIN_PASS_RATE" --backend-name python
       - uses: actions/setup-java@v4
         if: steps.key.outputs.present == 'true'
         with:
@@ -175,9 +175,9 @@ jobs:
         run: |
           (cd ../api-java && ./gradlew --no-daemon -q bootJar -x test)
           PORT=8080 AUDIT_DB_PATH=/tmp/audit-java.db REGRESSION_DIR=../regression \
-            java -jar ../api-java/build/libs/jonoe-query-api-java-0.1.0.jar > /tmp/java.log 2>&1 &
+            java -jar ../api-java/build/libs/guarded-sql-api-java-0.1.0.jar > /tmp/java.log 2>&1 &
           for i in $(seq 1 60); do curl -sf localhost:8080/ready && break; sleep 2; done
-          jq-regress run --models "${{ inputs.models || 'all' }}" --min-pass-rate "$MIN_PASS_RATE" \
+          gs-regress run --models "${{ inputs.models || 'all' }}" --min-pass-rate "$MIN_PASS_RATE" \
             --backend-url http://localhost:8080 --backend-name java
       - name: Job summary
         if: always() && steps.key.outputs.present == 'true'
@@ -216,6 +216,6 @@ jobs:
     needs: [api, api-java, web]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -f api/Dockerfile -t jonoe-query-api .
-      - run: docker build -f api-java/Dockerfile -t jonoe-query-api-java .
-      - run: docker build -t jonoe-query-web web
+      - run: docker build -f api/Dockerfile -t guarded-sql-api .
+      - run: docker build -f api-java/Dockerfile -t guarded-sql-api-java .
+      - run: docker build -t guarded-sql-web web

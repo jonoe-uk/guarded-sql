@@ -7,7 +7,7 @@ import { useId } from "react";
  * never live text.
  *
  * Divisions: the main brand uses the four-colour gradient slash; each division uses one solid
- * slash colour. jonoe̸ Query is an open-source product, so its slash defaults to brand-open-source.
+ * slash colour. Guarded SQL is an open-source product, so its slash defaults to brand-open-source.
  */
 
 export const SLASH = {

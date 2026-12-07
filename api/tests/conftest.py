@@ -33,7 +33,7 @@ def make_token(settings: Settings) -> Callable[..., str]:
         claims: dict[str, Any] = {
             "sub": sub,
             "iss": settings.dev_jwt_issuer,
-            "aud": "jonoe-query-api",
+            "aud": "guarded-sql-api",
             "iat": now,
             "exp": now + 600,
             settings.roles_claim: role if isinstance(role, list) else [role],

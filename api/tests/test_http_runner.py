@@ -14,7 +14,7 @@ def sse(*events):
 
 
 def handler(request: httpx.Request) -> httpx.Response:
-    claims = jwt.decode(request.headers["authorization"][7:], SECRET, algorithms=["HS256"], audience="jonoe-query-api")
+    claims = jwt.decode(request.headers["authorization"][7:], SECRET, algorithms=["HS256"], audience="guarded-sql-api")
     if request.url.path == "/v1/models":
         return httpx.Response(200, json=[{"id": "m1", "label": "Model One", "default": True}])
     q = json.loads(request.content)["question"]
@@ -49,7 +49,7 @@ async def test_http_runner_grades_over_the_api(tmp_path):
     report = await run_model_http(
         "http://backend",
         SECRET,
-        "jonoe-query-dev",
+        "guarded-sql-dev",
         "roles",
         "m1",
         cases,
@@ -67,6 +67,6 @@ async def test_http_runner_grades_over_the_api(tmp_path):
 
 def test_minted_token_shape():
     claims = jwt.decode(
-        mint_token(SECRET, "iss", "roles", "analyst", "sub"), SECRET, algorithms=["HS256"], audience="jonoe-query-api"
+        mint_token(SECRET, "iss", "roles", "analyst", "sub"), SECRET, algorithms=["HS256"], audience="guarded-sql-api"
     )
     assert claims["roles"] == ["analyst"] and claims["iss"] == "iss"

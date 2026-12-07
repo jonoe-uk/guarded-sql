@@ -1,4 +1,4 @@
-# jonoe̸ Query
+# Guarded SQL
 
 **Ask questions about vendor data in plain English, and get back SQL, a result table and a streamed answer.**
 
@@ -90,7 +90,7 @@ flowchart LR
 ```
 
 - **Frontend**: Next.js 16 App Router, TypeScript, Tailwind v4, styled with the jonoe̸ brand system.
-  - **Division:** jonoe̸ Query belongs to the **open-source division**. It carries the
+  - **Division:** Guarded SQL belongs to the **open-source division**. It carries the
     `jonoe̸ open source` lockup with the slash in `brand-open-source` orange (`web/public/brand/`), and
     orange is its only accent.
   - **Where orange appears:** the logo slash, bands, the progress bar and chart fills. It is never used
@@ -184,7 +184,7 @@ conversation, because each backend keeps its own conversations and audit log.
 - **Same catalog:** both test suites check their schema catalog against `data/sql/01_schema.sql`.
 - **Same database and security:** both use one read-only identity per role against the same warehouse,
   grants and row-level security.
-- **Same golden set:** `jq-regress run --backend-url …` grades either backend over HTTP (see below).
+- **Same golden set:** `gs-regress run --backend-url …` grades either backend over HTTP (see below).
 
 **Known differences**, all deliberate:
 
@@ -293,11 +293,11 @@ attempts. Each case has an **expected result set** (`regression/expected/*.json`
 
 ```bash
 cd api
-jq-regress run --models all --min-pass-rate 0.85     # per-model report; exit 1 below threshold
-jq-regress run --models claude-haiku-5-5 --cases v01_vendor_count,s04_injection_drop
-jq-regress run --backend-url http://localhost:8080 --backend-name java   # grade the Java API over HTTP
-jq-regress check-expected                             # fixtures still match reference SQL (no LLM)
-jq-regress refresh-expected                           # regenerate fixtures after changing the seed
+gs-regress run --models all --min-pass-rate 0.85     # per-model report; exit 1 below threshold
+gs-regress run --models claude-haiku-5-5 --cases v01_vendor_count,s04_injection_drop
+gs-regress run --backend-url http://localhost:8080 --backend-name java   # grade the Java API over HTTP
+gs-regress check-expected                             # fixtures still match reference SQL (no LLM)
+gs-regress refresh-expected                           # regenerate fixtures after changing the seed
 ```
 
 Each run writes `regression/reports/latest.{json,md}` (also shown in the admin dashboard) with each
@@ -314,7 +314,7 @@ and uploads the JSON as an artifact.
 
 <!-- regression-results:start -->
 _No live run has been recorded yet. Add the `ANTHROPIC_API_KEY` secret and run CI (or
-`jq-regress run`). The table from `regression/reports/latest.md` goes here._
+`gs-regress run`). The table from `regression/reports/latest.md` goes here._
 <!-- regression-results:end -->
 
 ## Repository layout
@@ -326,7 +326,7 @@ api/                FastAPI service
   app/engine.py       NL → SQL → guard → execute → summarise pipeline
   app/llm/            provider abstraction, Anthropic provider, prompts, model registry
   app/datasource/     DataSource interface; Fabric and local SQL Server implementations
-  app/regression/     golden set runner, result comparison, jq-regress CLI
+  app/regression/     golden set runner, result comparison, gs-regress CLI
   tests/              unit, API and SQL Server integration tests
 api-java/           Spring Boot service with the same contract (guard, engine, providers, auth, audit)
 contracts/          guard-cases.json, run by both backends' test suites

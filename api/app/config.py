@@ -23,16 +23,16 @@ class Settings(BaseSettings):
     auth_mode: Literal["auth0", "dev"] = "dev"
     auth0_domain: str = ""
     auth0_audience: str = ""
-    roles_claim: str = "https://query.jonoe.dev/roles"
+    roles_claim: str = "https://guarded-sql.jonoe.dev/roles"
     dev_jwt_secret: SecretStr = SecretStr("")
-    dev_jwt_issuer: str = "jonoe-query-dev"
+    dev_jwt_issuer: str = "guarded-sql-dev"
     max_token_age_seconds: int = 900  # reject tokens issued more than 15 min ago
 
     # --- data source -----------------------------------------------------------------
     data_source: Literal["local", "fabric"] = "local"
     mssql_host: str = "localhost"
     mssql_port: int = 1433
-    mssql_database: str = "jonoe_query"
+    mssql_database: str = "guarded_sql"
     local_viewer_password: SecretStr = SecretStr("")
     local_analyst_password: SecretStr = SecretStr("")
     local_admin_password: SecretStr = SecretStr("")
