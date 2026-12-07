@@ -159,6 +159,7 @@ class ApiTest {
         mvc.perform(get("/v1/models").header("Authorization", bearer("viewer", "u1")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value("claude-sonnet-5-5"))
+                .andExpect(jsonPath("$[0].effort").value("medium"))
                 .andExpect(jsonPath("$[0].default").value(true));
     }
 

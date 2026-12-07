@@ -28,6 +28,7 @@ class ModelOut(BaseModel):
     id: str
     label: str
     description: str
+    effort: str
     default: bool
 
 
