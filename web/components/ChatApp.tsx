@@ -262,6 +262,7 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
 
   const role = me?.role ?? (viewer.role as Me["role"] | null) ?? "viewer";
   const currentModel = models.find((m) => m.id === model);
+  const spentUsd = messages.reduce((sum, m) => sum + (m.meta?.costUsd ?? 0), 0);
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -385,25 +386,6 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
             <span className="hidden items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 font-mono text-[11px] tracking-[0.06em] text-muted uppercase lg:flex">
               <Shield width={13} height={13} /> {SCOPE[role]}
             </span>
-            <label className="relative flex items-center">
-              <span className="sr-only">Model</span>
-              <select
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                disabled={busy}
-                title={currentModel?.description}
-                className="min-h-10 cursor-pointer appearance-none rounded-full border border-control bg-raised py-2 pr-9 pl-4 text-sm font-medium disabled:opacity-50"
-              >
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-              <svg className="pointer-events-none absolute right-3.5 size-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </label>
           </div>
         </header>
 
@@ -478,7 +460,7 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
                 }}
                 maxLength={1000}
                 placeholder="Which vendors have the most late deliveries?"
-                className="max-h-[180px] flex-1 resize-none bg-transparent py-2.5 text-base outline-none placeholder:text-muted focus-visible:outline-none"
+                className="max-h-[180px] min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base outline-none placeholder:text-muted focus-visible:outline-none"
               />
               <button
                 type="submit"
@@ -489,9 +471,33 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
                 <ArrowUp />
               </button>
             </div>
-            <p className="mt-2 text-center font-mono text-[11px] tracking-[0.04em] text-muted">
-              <span className="hidden sm:inline">{currentModel ? `${currentModel.label} · ` : ""}</span>answers can be wrong; check the SQL
-            </p>
+            <div className="mt-1.5 flex items-center gap-3 pr-2 pl-1 text-[13px] text-muted">
+              <label className="relative flex items-center">
+                <span className="sr-only">Model</span>
+                <select
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  disabled={busy}
+                  title={currentModel?.description}
+                  className="min-h-8 cursor-pointer appearance-none rounded-md bg-transparent py-1 pr-6 pl-2 font-medium text-ink/80 transition hover:bg-ink/5 hover:text-ink disabled:opacity-50"
+                >
+                  {models.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+                <svg className="pointer-events-none absolute right-1.5 size-3 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </label>
+              <span className="ml-auto hidden font-mono text-[11px] tracking-[0.04em] sm:inline">answers can be wrong; check the SQL</span>
+              {spentUsd > 0 && (
+                <span className="ml-auto font-mono text-[11px] tracking-[0.04em] tabular-nums sm:ml-0" title="Model cost of this conversation">
+                  ${spentUsd.toFixed(4)}
+                </span>
+              )}
+            </div>
           </form>
         </div>
       </main>
