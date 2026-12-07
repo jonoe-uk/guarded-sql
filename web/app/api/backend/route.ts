@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { BACKEND_COOKIE, BACKENDS, type BackendId, type BackendOption, isBackendId } from "@/lib/backends";
 import { apiUrlFor, currentBackend } from "@/lib/config";
+import { isSameOrigin } from "@/lib/origin";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +32,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const origin = req.headers.get("origin");
-  if (!origin || origin !== req.nextUrl.origin) return NextResponse.json({ detail: "bad origin" }, { status: 403 });
+  if (!isSameOrigin(req, { required: true })) return NextResponse.json({ detail: "bad origin" }, { status: 403 });
 
   const body = (await req.json().catch(() => null)) as { backend?: unknown } | null;
   const backend = body?.backend;

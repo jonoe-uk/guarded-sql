@@ -3,13 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { SignJWT } from "jose";
 
 import { authMode, DEV_COOKIE, DEV_TOKEN_TTL_SECONDS, devSecret, ROLES_CLAIM } from "@/lib/config";
+import { appOrigin, isSameOrigin } from "@/lib/origin";
 
 const ROLES = new Set(["viewer", "analyst", "admin"]);
 
 export async function POST(req: NextRequest) {
   if (authMode !== "dev") return NextResponse.json({ detail: "not found" }, { status: 404 });
-  const origin = req.headers.get("origin");
-  if (origin && origin !== req.nextUrl.origin) return NextResponse.json({ detail: "bad origin" }, { status: 403 });
+  if (!isSameOrigin(req, { required: false })) return NextResponse.json({ detail: "bad origin" }, { status: 403 });
 
   const form = await req.formData();
   const role = String(form.get("role") ?? "");
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     .setExpirationTime(`${DEV_TOKEN_TTL_SECONDS}s`)
     .sign(devSecret());
 
-  const res = NextResponse.redirect(new URL("/", req.url), 303);
+  const res = NextResponse.redirect(new URL("/", appOrigin(req)), 303);
   res.cookies.set(DEV_COOKIE, token, {
     httpOnly: true,
     sameSite: "strict",
