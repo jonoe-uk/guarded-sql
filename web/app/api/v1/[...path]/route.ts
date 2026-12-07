@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { apiUrlFor, currentBackend } from "@/lib/config";
+import { isSameOrigin } from "@/lib/origin";
 import { isAllowed, safeQuery } from "@/lib/proxy-rules";
 import { getApiToken } from "@/lib/session";
 
@@ -20,8 +21,7 @@ async function forward(req: NextRequest, ctx: { params: Promise<{ path: string[]
 
   // CSRF: state-changing calls must come from our own origin.
   if (req.method !== "GET") {
-    const origin = req.headers.get("origin");
-    if (!origin || origin !== req.nextUrl.origin) {
+    if (!isSameOrigin(req, { required: true })) {
       return NextResponse.json({ detail: "bad origin" }, { status: 403 });
     }
   }
