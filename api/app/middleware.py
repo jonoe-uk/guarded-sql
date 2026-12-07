@@ -9,7 +9,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.observability import accept_request_id, request_id_var, user_var
 
-log = logging.getLogger("jq.http")
+log = logging.getLogger("gs.http")
 
 SECURITY_HEADERS: list[tuple[bytes, bytes]] = [
     (b"x-backend", b"python"),

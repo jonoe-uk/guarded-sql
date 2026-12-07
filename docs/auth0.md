@@ -10,7 +10,7 @@ The browser never holds an access token.
 
 Applications → APIs → Create API
 
-- Identifier (audience): `https://api.query.jonoe.dev`. Use the same value for `AUTH0_AUDIENCE` in both web and API.
+- Identifier (audience): `https://api.guarded-sql.jonoe.dev`. Use the same value for `AUTH0_AUDIENCE` in both web and API.
 - Signing algorithm: RS256
 - **Token expiration: 600 seconds.** The API also rejects tokens issued more than
   `MAX_TOKEN_AGE_SECONDS` (default 900) ago, so this must stay under 15 minutes.
@@ -34,7 +34,7 @@ Then Actions → Library → Build Custom → *Post Login* named `add-roles-clai
 
 ```js
 exports.onExecutePostLogin = async (event, api) => {
-  const ns = "https://query.jonoe.dev";
+  const ns = "https://guarded-sql.jonoe.dev";
   const roles = event.authorization?.roles ?? [];
   api.accessToken.setCustomClaim(`${ns}/roles`, roles);
   api.idToken.setCustomClaim(`${ns}/roles`, roles);
@@ -43,7 +43,7 @@ exports.onExecutePostLogin = async (event, api) => {
 ```
 
 Deploy it and add it to the Login flow. The claim name must match `ROLES_CLAIM` (default
-`https://query.jonoe.dev/roles`) in both apps. A user with none of the three roles gets HTTP 403 from the API.
+`https://guarded-sql.jonoe.dev/roles`) in both apps. A user with none of the three roles gets HTTP 403 from the API.
 
 ## 4. Demo accounts (one per role)
 
@@ -52,9 +52,9 @@ README for the live demo:
 
 | Email | Role |
 |---|---|
-| `viewer@demo.query.jonoe.dev` | viewer |
-| `analyst@demo.query.jonoe.dev` | analyst |
-| `admin@demo.query.jonoe.dev` | admin |
+| `viewer@demo.guarded-sql.jonoe.dev` | viewer |
+| `analyst@demo.guarded-sql.jonoe.dev` | analyst |
+| `admin@demo.guarded-sql.jonoe.dev` | admin |
 
 These are safe to publish because every role is read-only by construction: the API only runs guarded
 SELECTs, and the warehouse identities hold `SELECT` only. To keep them from being taken over, turn off
@@ -66,9 +66,9 @@ disabled), and turn on Attack Protection (brute-force and suspicious-IP throttli
 ```bash
 # web (Vercel)
 AUTH_MODE=auth0  AUTH0_DOMAIN=...  AUTH0_CLIENT_ID=...  AUTH0_CLIENT_SECRET=...
-AUTH0_SECRET=...  AUTH0_AUDIENCE=https://api.query.jonoe.dev  APP_BASE_URL=https://<domain>
+AUTH0_SECRET=...  AUTH0_AUDIENCE=https://api.guarded-sql.jonoe.dev  APP_BASE_URL=https://<domain>
 # api (Container Apps)
-AUTH_MODE=auth0  AUTH0_DOMAIN=<tenant>.eu.auth0.com  AUTH0_AUDIENCE=https://api.query.jonoe.dev
+AUTH_MODE=auth0  AUTH0_DOMAIN=<tenant>.eu.auth0.com  AUTH0_AUDIENCE=https://api.guarded-sql.jonoe.dev
 ```
 
 `AUTH_MODE=dev` (the local role picker) is refused by both apps when `APP_ENV=production`.

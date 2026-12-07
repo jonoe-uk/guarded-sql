@@ -1,4 +1,4 @@
--- jonoe̸ Query: synthetic vendor-management schema.
+-- Guarded SQL: synthetic vendor-management schema.
 -- Written in the T-SQL subset shared by Microsoft Fabric Warehouse and SQL Server 2022:
 -- VARCHAR (not NVARCHAR), DATE, DECIMAL, BIT, no enforced constraints, no DEFAULTs.
 -- All data is synthetic (see data/generate.py).

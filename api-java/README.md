@@ -1,4 +1,4 @@
-# jonoe̸ Query: Java API
+# Guarded SQL: Java API
 
 A Spring Boot 3.5 / Java 21 implementation of the same HTTP contract as the Python API in `../api`.
 The web app can switch between the two. See the root README, section "Two backends, one contract".

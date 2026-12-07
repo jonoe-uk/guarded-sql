@@ -1,4 +1,4 @@
-"""Seeded synthetic data generator for jonoe̸ Query.
+"""Seeded synthetic data generator for Guarded SQL.
 
 Every row is fake: company names come from Faker, numbers from a seeded PRNG.
 The output is deterministic for a given seed, which is what lets the regression

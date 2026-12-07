@@ -1,7 +1,7 @@
 # Every value comes from the same environment variables the Python API reads,
 # so one .env / Container Apps config drives either backend.
 spring:
-  application.name: jonoe-query-api-java
+  application.name: guarded-sql-api-java
   threads.virtual.enabled: true
   mvc.async.request-timeout: 180s
   main.banner-mode: off
@@ -18,19 +18,19 @@ logging:
     root: ${LOG_LEVEL:INFO}
     com.azure: WARN
 
-jq:
+gs:
   app-env: ${APP_ENV:development}
   auth-mode: ${AUTH_MODE:dev}
   auth0-domain: ${AUTH0_DOMAIN:}
   auth0-audience: ${AUTH0_AUDIENCE:}
-  roles-claim: ${ROLES_CLAIM:https://query.jonoe.dev/roles}
+  roles-claim: ${ROLES_CLAIM:https://guarded-sql.jonoe.dev/roles}
   dev-jwt-secret: ${DEV_JWT_SECRET:}
-  dev-jwt-issuer: ${DEV_JWT_ISSUER:jonoe-query-dev}
+  dev-jwt-issuer: ${DEV_JWT_ISSUER:guarded-sql-dev}
   max-token-age-seconds: ${MAX_TOKEN_AGE_SECONDS:900}
   data-source: ${DATA_SOURCE:local}
   mssql-host: ${MSSQL_HOST:localhost}
   mssql-port: ${MSSQL_PORT:1433}
-  mssql-database: ${MSSQL_DATABASE:jonoe_query}
+  mssql-database: ${MSSQL_DATABASE:guarded_sql}
   local-viewer-password: ${LOCAL_VIEWER_PASSWORD:}
   local-analyst-password: ${LOCAL_ANALYST_PASSWORD:}
   local-admin-password: ${LOCAL_ADMIN_PASSWORD:}

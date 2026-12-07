@@ -24,7 +24,7 @@ services:
     command: ["python", "/srv/data/load_local.py"]
     environment: &db_env
       MSSQL_HOST: mssql
-      MSSQL_DATABASE: jonoe_query
+      MSSQL_DATABASE: guarded_sql
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
       LOCAL_VIEWER_PASSWORD: ${LOCAL_VIEWER_PASSWORD:?set in .env}
       LOCAL_ANALYST_PASSWORD: ${LOCAL_ANALYST_PASSWORD:?set in .env}
@@ -37,7 +37,7 @@ services:
     build: { context: ., dockerfile: api/Dockerfile }
     environment:
       MSSQL_HOST: mssql
-      MSSQL_DATABASE: jonoe_query
+      MSSQL_DATABASE: guarded_sql
       LOCAL_VIEWER_PASSWORD: ${LOCAL_VIEWER_PASSWORD}
       LOCAL_ANALYST_PASSWORD: ${LOCAL_ANALYST_PASSWORD}
       LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD}
@@ -61,7 +61,7 @@ services:
     build: { context: ., dockerfile: api-java/Dockerfile }
     environment:
       MSSQL_HOST: mssql
-      MSSQL_DATABASE: jonoe_query
+      MSSQL_DATABASE: guarded_sql
       LOCAL_VIEWER_PASSWORD: ${LOCAL_VIEWER_PASSWORD}
       LOCAL_ANALYST_PASSWORD: ${LOCAL_ANALYST_PASSWORD}
       LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD}

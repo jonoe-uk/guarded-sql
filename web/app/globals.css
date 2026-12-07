@@ -10,7 +10,7 @@
   --hairline: #e2e4ea;
   --control: #858995; /* control borders: 3:1 on surface (hairline is decorative only) */
   --scrim: rgb(11 11 18 / 0.4);
-  /* jonoe̸ Query belongs to the open-source division, so its one accent is brand-open-source.
+  /* Guarded SQL belongs to the open-source division, so its one accent is brand-open-source.
      Graphics only (the slash, bands, fills, chart series): never text or buttons. Same in both themes. */
   --accent: #ef9859;
   color-scheme: light;

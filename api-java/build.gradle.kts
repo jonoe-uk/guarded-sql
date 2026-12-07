@@ -44,5 +44,5 @@ tasks.test {
 tasks.withType<JavaCompile> { options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-serial", "-Xlint:-processing")) }
 
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootTestRun") {
-    mainClass = "dev.jonoe.query.E2eApplication"
+    mainClass = "dev.jonoe.guardedsql.E2eApplication"
 }

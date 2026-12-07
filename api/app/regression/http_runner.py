@@ -1,6 +1,6 @@
 """Black-box regression: grade any backend (Python or Java) through its public /v1/chat SSE API.
 
-Used by `jq-regress run --backend-url URL`. Tokens are dev-mode HS256 tokens signed with
+Used by `gs-regress run --backend-url URL`. Tokens are dev-mode HS256 tokens signed with
 DEV_JWT_SECRET, so this only works against a backend running with AUTH_MODE=dev (local / CI).
 Each case gets its own subject, so the per-user rate limiter does not interfere.
 """
@@ -27,7 +27,7 @@ def mint_token(secret: str, issuer: str, roles_claim: str, role: str, subject: s
     claims = {
         "sub": subject,
         "iss": issuer,
-        "aud": "jonoe-query-api",
+        "aud": "guarded-sql-api",
         "iat": now,
         "exp": now + ttl,
         roles_claim: [role],

@@ -20,7 +20,7 @@ from app.middleware import RequestContextMiddleware
 from app.observability import configure_logging, request_id_var
 from app.routes import admin, chat, health
 
-log = logging.getLogger("jq.app")
+log = logging.getLogger("gs.app")
 
 
 async def _janitor(container: Container) -> None:
@@ -49,7 +49,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
 
     prod = settings.app_env == "production"
     app = FastAPI(
-        title="jonoe̸ Query API",
+        title="Guarded SQL API",
         version="0.1.0",
         lifespan=lifespan,
         docs_url=None if prod else "/docs",

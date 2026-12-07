@@ -29,6 +29,6 @@ async def regression(_: AdminPrincipal, c: ContainerDep) -> dict[str, Any]:
     if not path.exists():
         path = reports / "latest.json"
     if not path.exists():
-        raise HTTPException(404, detail="no regression report yet; run `jq-regress`")
+        raise HTTPException(404, detail="no regression report yet; run `gs-regress`")
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return data

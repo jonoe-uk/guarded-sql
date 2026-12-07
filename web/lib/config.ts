@@ -33,6 +33,6 @@ export function devSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export const ROLES_CLAIM = process.env.ROLES_CLAIM ?? "https://query.jonoe.dev/roles";
-export const DEV_COOKIE = "jq_dev_token";
+export const ROLES_CLAIM = process.env.ROLES_CLAIM ?? "https://guarded-sql.jonoe.dev/roles";
+export const DEV_COOKIE = "gs_dev_token";
 export const DEV_TOKEN_TTL_SECONDS = 15 * 60;

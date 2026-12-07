@@ -1,8 +1,8 @@
-"""jq-regress: the regression CLI.
+"""gs-regress: the regression CLI.
 
-jq-regress run [--models all|id,id] [--min-pass-rate 0.85] [--cases id,id] [--concurrency 4]
-jq-regress check-expected      # reference SQL still reproduces the fixtures (no LLM calls)
-jq-regress refresh-expected    # regenerate fixtures from reference SQL (after changing seed data)
+gs-regress run [--models all|id,id] [--min-pass-rate 0.85] [--cases id,id] [--concurrency 4]
+gs-regress check-expected      # reference SQL still reproduces the fixtures (no LLM calls)
+gs-regress refresh-expected    # regenerate fixtures from reference SQL (after changing seed data)
 """
 
 from __future__ import annotations
@@ -103,7 +103,7 @@ async def _run(args: argparse.Namespace) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser(
-        prog="jq-regress", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+        prog="gs-regress", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = ap.add_subparsers(dest="cmd", required=True)
     run = sub.add_parser("run", help="run the golden set against models")

@@ -1,9 +1,9 @@
-# Golden question set for jonoe̸ Query.
+# Golden question set for Guarded SQL.
 #
 # Each case is graded by comparing the *result set* the model's SQL returns against the
 # expected result set (regression/expected/<id>.json), never by comparing SQL text.
 # The reference_sql is only used to (re)generate the expected results:
-#     jq-regress refresh-expected
+#     gs-regress refresh-expected
 #
 # ordered: true    -> row order must match (questions that ask for a ranking)
 # role             -> role the case runs as (default admin)

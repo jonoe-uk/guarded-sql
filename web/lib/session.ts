@@ -22,7 +22,7 @@ export async function getApiToken(): Promise<string | null> {
   const token = (await cookies()).get(DEV_COOKIE)?.value;
   if (!token) return null;
   try {
-    await jwtVerify(token, devSecret(), { audience: "jonoe-query-api", issuer: "jonoe-query-dev" });
+    await jwtVerify(token, devSecret(), { audience: "guarded-sql-api", issuer: "guarded-sql-dev" });
     return token;
   } catch {
     return null;
@@ -40,7 +40,7 @@ export async function getViewer(): Promise<Viewer | null> {
   const token = (await cookies()).get(DEV_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, devSecret(), { audience: "jonoe-query-api" });
+    const { payload } = await jwtVerify(token, devSecret(), { audience: "guarded-sql-api" });
     const roles = (payload[ROLES_CLAIM] as string[]) ?? [];
     return { name: String(payload.name ?? payload.sub), role: roles[0] ?? null, mode: "dev" };
   } catch {

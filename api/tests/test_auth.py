@@ -46,7 +46,7 @@ def test_alg_none_rejected(settings):
         {
             "sub": "x",
             "iss": settings.dev_jwt_issuer,
-            "aud": "jonoe-query-api",
+            "aud": "guarded-sql-api",
             "iat": int(time.time()),
             "exp": int(time.time()) + 60,
             settings.roles_claim: ["admin"],

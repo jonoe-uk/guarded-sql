@@ -12,7 +12,7 @@ function current(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-const EVENT = "jq-theme-change";
+const EVENT = "gs-theme-change";
 
 function subscribe(onChange: () => void) {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -32,7 +32,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     const next: Theme = current() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem("jq-theme", next);
+      localStorage.setItem("gs-theme", next);
     } catch {
       /* private mode: theme still applies for this page */
     }

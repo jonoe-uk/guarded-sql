@@ -267,9 +267,9 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
-        <Link href="/" aria-label="jonoe̸ open source: Query home" className="flex flex-col gap-2">
+        <Link href="/" aria-label="jonoe̸ open source: Guarded SQL home" className="flex flex-col gap-2">
           <DivisionLockup height={18} />
-          <span className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Query</span>
+          <span className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Guarded SQL</span>
         </Link>
         <button
           type="button"
@@ -399,7 +399,7 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
           <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-40 sm:px-6">
             {!messages.length ? (
               <section className="fade-up pt-[12vh]">
-                <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Query · synthetic vendor data</p>
+                <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Guarded SQL · synthetic vendor data</p>
                 <h1 className="mt-4 font-display text-[clamp(2.25rem,5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em]">
                   What would you like
                   <br />

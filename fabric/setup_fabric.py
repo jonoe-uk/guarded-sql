@@ -1,4 +1,4 @@
-"""Provision the jonoe̸ Query demo in Microsoft Fabric and load the synthetic data.
+"""Provision the Guarded SQL demo in Microsoft Fabric and load the synthetic data.
 
 Steps (each idempotent; re-running skips what already exists):
   1. create (or find) the workspace and assign it to your Fabric capacity
@@ -14,8 +14,8 @@ uses this identity; it uses the three read-only principals.
 
     pip install -e "api[data]"
     az login
-    python fabric/setup_fabric.py --capacity-id <guid> --workspace "jonoe-query-demo" \
-        --viewer-sp jq-viewer --analyst-sp jq-analyst --admin-sp jq-admin
+    python fabric/setup_fabric.py --capacity-id <guid> --workspace "guarded-sql-demo" \
+        --viewer-sp gs-viewer --analyst-sp gs-analyst --admin-sp gs-admin
 
 Then set FABRIC_SQL_ENDPOINT / FABRIC_DATABASE from the script's output (see fabric/README.md).
 """
@@ -85,7 +85,7 @@ class Fabric:
                 return str(ws["id"])
         ws = self.post(
             "/workspaces",
-            {"displayName": name, "capacityId": capacity_id, "description": "jonoe̸ Query public demo (synthetic data)"},
+            {"displayName": name, "capacityId": capacity_id, "description": "Guarded SQL public demo (synthetic data)"},
         )
         print(f"created workspace {ws['id']}")
         return str(ws["id"])
@@ -140,9 +140,9 @@ def run_sql_file(cur: pyodbc.Cursor, path: Path, variables: dict[str, str] | Non
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--capacity-id", required=True)
-    ap.add_argument("--workspace", default="jonoe-query-demo")
-    ap.add_argument("--lakehouse", default="jq_staging")
-    ap.add_argument("--warehouse", default="jq_vendor_wh")
+    ap.add_argument("--workspace", default="guarded-sql-demo")
+    ap.add_argument("--lakehouse", default="gs_staging")
+    ap.add_argument("--warehouse", default="gs_vendor_wh")
     ap.add_argument("--viewer-sp", required=True, help="Entra display name of the viewer principal")
     ap.add_argument("--analyst-sp", required=True)
     ap.add_argument("--admin-sp", required=True)
@@ -157,7 +157,7 @@ def main() -> None:
 
     out = ROOT / "data" / "out"
     paths = write_parquet(generate(), out)
-    urls = {p.stem: fab.upload(ws, lh["id"], p, f"jonoe_query/{p.name}") for p in paths}
+    urls = {p.stem: fab.upload(ws, lh["id"], p, f"guarded_sql/{p.name}") for p in paths}
     print(f"uploaded {len(urls)} Parquet files to OneLake")
 
     with sql_connect(cred, server, args.warehouse) as conn:

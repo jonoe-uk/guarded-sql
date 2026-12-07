@@ -6,7 +6,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "jonoe̸ Query",
+  title: "Guarded SQL",
   description: "Ask questions about vendor data in plain English. A JONOE Technologies demo.",
   robots: { index: false },
 };
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 };
 
 // Applies a saved theme before first paint so there is no flash. Fonts are self-hosted.
-const themeScript = `try{var t=localStorage.getItem("jq-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("gs-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

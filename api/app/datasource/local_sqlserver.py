@@ -7,7 +7,7 @@ import pyodbc
 from app.config import Role, Settings
 from app.datasource.base import PyOdbcSource
 
-LOGINS: dict[Role, str] = {"viewer": "jq_viewer", "analyst": "jq_analyst", "admin": "jq_admin"}
+LOGINS: dict[Role, str] = {"viewer": "gs_viewer", "analyst": "gs_analyst", "admin": "gs_admin"}
 
 
 class LocalSqlServerSource(PyOdbcSource):
