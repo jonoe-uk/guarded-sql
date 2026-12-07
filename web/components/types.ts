@@ -1,6 +1,6 @@
 export type Cell = string | number | boolean | null;
 
-export type Model = { id: string; label: string; description: string; default: boolean };
+export type Model = { id: string; label: string; description: string; effort?: string; default: boolean };
 
 export type Me = {
   subject: string;

@@ -38,7 +38,9 @@ async def me(principal: CurrentPrincipal) -> MeOut:
 @router.get("/models", response_model=list[ModelOut])
 async def models(_: CurrentPrincipal, c: ContainerDep) -> list[ModelOut]:
     return [
-        ModelOut(id=m.id, label=m.label, description=m.description, default=m.id == c.models.default)
+        ModelOut(
+            id=m.id, label=m.label, description=m.description, effort=m.sql_effort, default=m.id == c.models.default
+        )
         for m in c.models.list()
     ]
 
