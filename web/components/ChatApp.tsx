@@ -491,6 +491,11 @@ export function ChatApp({ viewer }: { viewer: Viewer }) {
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </label>
+              {currentModel?.effort && (
+                <span className="capitalize" title="Reasoning effort for writing the SQL">
+                  {currentModel.effort}
+                </span>
+              )}
               <span className="ml-auto hidden font-mono text-[11px] tracking-[0.04em] sm:inline">answers can be wrong; check the SQL</span>
               {spentUsd > 0 && (
                 <span className="ml-auto font-mono text-[11px] tracking-[0.04em] tabular-nums sm:ml-0" title="Model cost of this conversation">

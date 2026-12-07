@@ -71,7 +71,8 @@ public class ChatController {
     List<Map<String, Object>> models(HttpServletRequest req) {
         auth.principal(req);
         return models.list().stream().map(m -> Map.<String, Object>of("id", m.id(), "label", m.label(),
-                "description", m.description(), "default", m.id().equals(models.defaultModel()))).toList();
+                "description", m.description(), "effort", m.sqlEffort(),
+                "default", m.id().equals(models.defaultModel()))).toList();
     }
 
     @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

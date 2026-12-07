@@ -86,6 +86,7 @@ def test_models(env, make_token):
     client, *_ = env
     body = client.get("/v1/models", headers=auth(make_token())).json()
     assert [m["id"] for m in body] == ["fake-a", "fake-b"] and body[0]["default"]
+    assert all(m["effort"] in {"low", "medium", "high"} for m in body)
 
 
 def test_chat_stream_happy_path(env, make_token):
