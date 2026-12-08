@@ -14,7 +14,7 @@ contract and the same security rules, checked by shared contract fixtures that r
 All data is synthetic and generated in this repo from a fixed seed (`data/generate.py`).
 No client code, data, schemas or names are used.
 
-![Analyst asking a question: generated SQL, results table and streamed summary, then a blocked request for invoice amounts](docs/img/chat-light.png)
+![Analyst asking a question: generated SQL, results table and streamed summary, then a request for invoice amounts, which the analyst role cannot see, is declined](docs/img/chat-light.png)
 
 <details>
 <summary>More screens: Java backend, sign-in, start screen, dark theme, admin, mobile</summary>

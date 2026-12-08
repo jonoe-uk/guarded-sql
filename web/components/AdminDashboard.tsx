@@ -103,7 +103,7 @@ export function AdminDashboard() {
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
           <Link href="/" aria-label="Back to chat" className="flex items-center gap-3">
             <DivisionLockup height={16} />
-            <span className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Query admin</span>
+            <span className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">Guarded SQL admin</span>
           </Link>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
