@@ -23,6 +23,7 @@ data = ["faker>=30", "pyarrow>=17"]
 dev = [
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
+    "pytest-cov>=6",
     "ruff>=0.7",
     "mypy>=1.13",
     "types-PyYAML",
@@ -69,3 +70,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 markers = ["integration: needs a running SQL Server (MSSQL_SA_PASSWORD set)"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
