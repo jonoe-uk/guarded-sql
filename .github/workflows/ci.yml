@@ -65,7 +65,13 @@ jobs:
       - name: Seed SQL Server
         run: python ../data/load_local.py
       - name: Tests (unit + SQL Server integration)
-        run: pytest -q
+        run: pytest -q --cov --cov-report=xml:coverage.xml --cov-report=term
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-api
+          path: api/coverage.xml
+          if-no-files-found: ignore
       - name: Golden fixtures still match reference SQL
         run: gs-regress check-expected
 
@@ -109,6 +115,14 @@ jobs:
         with:
           name: java-test-results
           path: api-java/build/test-results/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-api-java
+          path: |
+            api-java/build/reports/jacoco/test/jacocoTestReport.xml
+            api-java/build/classes/java/
           if-no-files-found: ignore
 
   regression:
@@ -205,10 +219,58 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm test -- --coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-web
+          path: web/coverage/lcov.info
+          if-no-files-found: ignore
       - run: npm run build
         env:
           API_URL: http://localhost:8000
+
+  sonar:
+    name: SonarQube Cloud
+    runs-on: ubuntu-24.04
+    needs: [api, api-java, web]
+    # The token is a secret, which forked PRs don't get.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history for blame and new-code detection
+      - name: Check for token
+        id: token
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::warning::SONAR_TOKEN secret not set; skipping SonarQube Cloud analysis"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          name: coverage-api
+          path: api
+      - uses: actions/download-artifact@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          name: coverage-api-java
+          path: api-java/build
+      - uses: actions/download-artifact@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          name: coverage-web
+          path: web/coverage
+      - name: Make web coverage paths repo-relative
+        if: steps.token.outputs.present == 'true'
+        run: sed -i 's#^SF:#SF:web/#' web/coverage/lcov.info
+      - uses: SonarSource/sonarqube-scan-action@v8
+        if: steps.token.outputs.present == 'true'
 
   images:
     name: Docker images build
