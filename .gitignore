@@ -24,3 +24,6 @@ api-java/.gradle/
 api-java/var/
 api/.coverage
 api/coverage.xml
+
+# Packaged Claude skills (build output; source is in skills/<name>/)
+skills/*.skill
