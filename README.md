@@ -14,6 +14,10 @@ contract and the same security rules, checked by shared contract fixtures that r
 All data is synthetic and generated in this repo from a fixed seed (`data/generate.py`).
 No client code, data, schemas or names are used.
 
+**See how it works:** [jonoe.co.uk/open-source/guarded-sql](https://jonoe.co.uk/open-source/guarded-sql/)
+opens with an interactive walk-through. Pick a question and watch where it passes or gets stopped.
+The rest of the page covers the design choices and the code behind each step.
+
 ![Analyst asking a question: generated SQL, results table and streamed summary, then a request for invoice amounts, which the analyst role cannot see, is declined](docs/img/chat-light.png)
 
 <details>
