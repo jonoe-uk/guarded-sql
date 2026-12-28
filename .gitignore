@@ -22,3 +22,5 @@ coverage/
 api-java/build/
 api-java/.gradle/
 api-java/var/
+api/.coverage
+api/coverage.xml

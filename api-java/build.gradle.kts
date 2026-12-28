@@ -1,5 +1,6 @@
 plugins {
     java
+    jacoco
     id("org.springframework.boot") version "3.5.16"
     id("io.spring.dependency-management") version "1.1.7"
 }
@@ -39,6 +40,13 @@ tasks.test {
     // Shared contract fixtures and the T-SQL DDL live outside this project.
     systemProperty("repo.root", rootDir.parentFile.absolutePath)
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+// XML coverage for SonarQube Cloud.
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports { xml.required = true; html.required = false }
 }
 
 tasks.withType<JavaCompile> { options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-serial", "-Xlint:-processing")) }
